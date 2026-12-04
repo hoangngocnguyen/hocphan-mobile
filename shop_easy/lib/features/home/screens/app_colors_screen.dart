@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shop_easy/core/constants/app_colors.dart';
 
 void main() {
   runApp(const MyApp());

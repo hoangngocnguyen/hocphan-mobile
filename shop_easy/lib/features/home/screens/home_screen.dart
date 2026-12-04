@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shop_easy/core/constants/app_colors.dart';
+import 'package:shop_easy/core/widgets/app_snackbar.dart';
 import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/auth/screens/login_screen.dart';
-import 'package:shop_easy/features/auth/screens/register_screen.dart';
 import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/cart/screens/cart_screen.dart';
 import 'package:shop_easy/features/chat/screens/chat_screen.dart';
 import 'package:shop_easy/features/product/models/product_model.dart';
-import 'package:shop_easy/features/product/providers/product_provider.dart';
 import 'package:shop_easy/features/product/providers/favorite_notifier.dart';
+import 'package:shop_easy/features/product/providers/product_provider.dart';
 import 'package:shop_easy/features/product/screens/product_detail_screen.dart';
 import 'package:shop_easy/features/product/widgets/product_cart.dart';
-import 'package:shop_easy/core/widgets/app_snackbar.dart';
+import 'package:shop_easy/features/product/widgets/product_cart_skeleton.dart';
 
 class HomeScreen extends StatefulWidget {
   final bool isLoggedIn;
@@ -184,15 +184,25 @@ class _HomeScreenState extends State<HomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             color: scheme.surface,
             child: TextField(
               controller: _searchController,
               textInputAction: TextInputAction.search,
+              style: TextStyle(fontSize: 14.5, color: scheme.onSurface),
               onSubmitted: (value) =>
                   context.read<ProductProvider>().search(value),
               decoration: InputDecoration(
-                hintText: 'Tìm sản phẩm...',
+                hintText: 'Tìm kiếm sản phẩm...',
+                hintStyle: TextStyle(
+                  fontSize: 14,
+                  color: scheme.onSurfaceVariant,
+                ),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  size: 21,
+                  color: scheme.onSurfaceVariant,
+                ),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
                     : IconButton(
@@ -201,8 +211,31 @@ class _HomeScreenState extends State<HomeScreen> {
                           setState(() {});
                           context.read<ProductProvider>().fetchProducts();
                         },
-                        icon: const Icon(Icons.close_rounded),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 19,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
+                filled: true,
+                fillColor: scheme.surfaceContainerHigh,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: scheme.outlineVariant),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: scheme.outlineVariant),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: scheme.primary, width: 1.5),
+                ),
               ),
               onChanged: (value) {
                 setState(() {});
@@ -294,8 +327,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final scheme = Theme.of(context).colorScheme;
     final favorites = context.watch<FavoriteNotifier>();
 
-    if (provider.isLoading) {
-      return const Center(child: CircularProgressIndicator());
+    if (provider.isLoading && products.isEmpty) {
+      return const _ProductSkeletonGrid();
     }
 
     if (provider.error != null && provider.products.isEmpty) {
@@ -329,6 +362,10 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
+    final extraSkeletonCount = provider.isLoadingMore
+        ? (products.length.isOdd ? 3 : 2)
+        : 0;
+
     return RefreshIndicator(
       onRefresh: () => provider.refresh(),
       child: GridView.builder(
@@ -340,15 +377,10 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisSpacing: 12,
           childAspectRatio: 0.58,
         ),
-        itemCount: products.length + (provider.isLoadingMore ? 1 : 0),
+        itemCount: products.length + extraSkeletonCount,
         itemBuilder: (context, index) {
           if (index >= products.length) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: CircularProgressIndicator(),
-              ),
-            );
+            return const ProductCartSkeleton();
           }
 
           final product = products[index];
@@ -399,6 +431,25 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _ProductSkeletonGrid extends StatelessWidget {
+  const _ProductSkeletonGrid();
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: 6,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 0.58,
+      ),
+      itemBuilder: (context, index) => const ProductCartSkeleton(),
     );
   }
 }
