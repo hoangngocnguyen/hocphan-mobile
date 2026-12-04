@@ -193,25 +193,25 @@ class _CartScreenState extends State<CartScreen> {
           size: 28,
         ),
       ),
-      child: GestureDetector(
-        onTap: () => _openProductDetail(item),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.divider),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x080F172A),
-                blurRadius: 12,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              ClipRRect(
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.divider),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x080F172A),
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: () => _openProductDetail(item),
+              child: ClipRRect(
                 borderRadius: BorderRadius.circular(13),
                 child: SizedBox(
                   width: 84,
@@ -248,13 +248,16 @@ class _CartScreenState extends State<CartScreen> {
                   ),
                 ),
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () => _openProductDetail(item),
+                    child: Text(
                       item.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -264,52 +267,52 @@ class _CartScreenState extends State<CartScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(
-                      AppFormatters.formatUsd(item.price),
-                      style: const TextStyle(
-                        color: AppColors.secondary,
-                        fontWeight: FontWeight.w700,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    AppFormatters.formatUsd(item.price),
+                    style: const TextStyle(
+                      color: AppColors.secondary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      _quantityButton(
+                        Icons.remove,
+                        () => _changeQuantity(index, -1),
                       ),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        _quantityButton(
-                          Icons.remove,
-                          () => _changeQuantity(index, -1),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 13),
-                          child: Text(
-                            '${item.quantity}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
-                            ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 13),
+                        child: Text(
+                          '${item.quantity}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                        _quantityButton(
-                          Icons.add,
-                          () => _changeQuantity(index, 1),
+                      ),
+                      _quantityButton(
+                        Icons.add,
+                        () => _changeQuantity(index, 1),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: 'Xóa sản phẩm',
+                        onPressed: () => _removeItem(index),
+                        icon: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: AppColors.textSecondary,
                         ),
-                        const Spacer(),
-                        IconButton(
-                          visualDensity: VisualDensity.compact,
-                          tooltip: 'Xóa sản phẩm',
-                          onPressed: () => _removeItem(index),
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
