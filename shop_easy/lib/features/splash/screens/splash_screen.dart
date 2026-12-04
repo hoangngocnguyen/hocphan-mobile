@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/onboarding/screens/onboarding_screen.dart';
 
 import '../../main/screens/main_layout_screen.dart';
@@ -90,14 +92,18 @@ class _SplashScreenState extends State<SplashScreen>
     if (!mounted) return;
 
     if (seenOnboarding) {
+      final isLoggedIn = await context.read<AuthProvider>().restoreSession();
+
+      if (!mounted) return;
+
       // Nếu xem onboarding rồi thì vô trang chủ
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: 
-          (context) => const MainLayoutScreen(
+        MaterialPageRoute(
+          builder: (context) => MainLayoutScreen(
             initialIndex: 0,
-            isLoggedIn: false,
-          )
-        )
+            isLoggedIn: isLoggedIn,
+          ),
+        ),
       );
     } else {
       // Nếu chưa xem lần nào -> Chuyển sang màn hình Onboarding

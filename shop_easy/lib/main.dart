@@ -20,7 +20,7 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (_) => ThemeController(preferences: prefs),
         ),
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider(preferences: prefs)),
         ChangeNotifierProvider(create: (_) => ProductProvider()),
         ChangeNotifierProvider(create: (_) => CartNotifier()),
         ChangeNotifierProvider(create: (_) => FavoriteNotifier()),

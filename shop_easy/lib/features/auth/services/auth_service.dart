@@ -15,6 +15,7 @@ class AuthService {
       data: {
         'username': username,
         'password': password,
+        'expiresInMins': 43200,
       },
     );
     final data = response.data as Map<String, dynamic>;

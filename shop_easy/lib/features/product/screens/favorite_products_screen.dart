@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shop_easy/core/widgets/app_snackbar.dart';
 import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/product/providers/favorite_notifier.dart';
@@ -73,21 +74,18 @@ class FavoriteProductsScreen extends StatelessWidget {
                   addToCart: () {
                     final auth = context.read<AuthProvider>();
                     if (!auth.isAuthenticated) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: const Text('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng'),
-                        backgroundColor: scheme.errorContainer,
-                      ));
+                      AppSnackBar.error(
+                        context,
+                        'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
+                      );
                       return;
                     }
 
                     context.read<CartNotifier>().addProduct(product);
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text(
-                        'Đã thêm ${product.title} vào giỏ hàng',
-                        style: TextStyle(color: scheme.onTertiaryContainer),
-                      ),
-                      backgroundColor: scheme.tertiaryContainer,
-                    ));
+                    AppSnackBar.success(
+                      context,
+                      'Đã thêm ${product.title} vào giỏ hàng',
+                    );
                   },
                   onFavoritePressed: () {
                     favorites.removeFavorite(product.id);

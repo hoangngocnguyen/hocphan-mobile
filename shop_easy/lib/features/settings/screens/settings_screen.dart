@@ -5,6 +5,7 @@ import 'package:shop_easy/core/theme/theme_controller.dart';
 import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/product/providers/favorite_notifier.dart';
 import 'package:shop_easy/features/main/screens/main_layout_screen.dart';
+import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -15,7 +16,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _isNotificationsEnabled = true;
-  bool _isRememberLoginEnabled = true;
 
   String _selectedLanguage = 'Tiếng Việt';
   String _selectedFontSize = 'Vừa';
@@ -102,9 +102,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Text('Hủy', style: TextStyle(color: scheme.onSurfaceVariant)),
             ),
             FilledButton(
-              onPressed: () {
-                context.read<CartNotifier>().clear();
-                context.read<FavoriteNotifier>().clear();
+              onPressed: () async {
+                final auth = context.read<AuthProvider>();
+                final cart = context.read<CartNotifier>();
+                final favorites = context.read<FavoriteNotifier>();
+                await auth.logout();
+                cart.clear();
+                favorites.clear();
+                if (!context.mounted) return;
                 Navigator.pop(context, true);
                 Navigator.pushAndRemoveUntil(
                   context,
@@ -125,6 +130,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final themeController = context.watch<ThemeController>();
+    final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
       appBar: AppBar(
@@ -167,10 +173,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 Divider(height: 1, indent: 16, endIndent: 16, color: scheme.outlineVariant),
                 SwitchListTile(
-                  title: Text('Nhớ đăng nhập', style: TextStyle(fontSize: 15, color: scheme.onSurface)),
+                  title: Text('Ghi nhớ đăng nhập', style: TextStyle(fontSize: 15, color: scheme.onSurface)),
                   subtitle: Text('Giữ phiên đăng nhập của bạn trên thiết bị này', style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
-                  value: _isRememberLoginEnabled,
-                  onChanged: (value) => setState(() => _isRememberLoginEnabled = value),
+                  value: authProvider.isRememberLoginEnabled,
+                  onChanged: authProvider.setRememberLoginEnabled,
                 ),
               ],
             ),

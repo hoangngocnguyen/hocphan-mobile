@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../core/constants/app_colors.dart'; // Đảm bảo đường dẫn chuẩn tới file chứa AppColors của bạn
+import 'package:shop_easy/core/widgets/app_snackbar.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -29,11 +29,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       // Xử lý logic gửi yêu cầu khôi phục mật khẩu ở đây (gọi API / Firebase)
       
       // Hiện thông báo thành công tạm thời
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Đã gửi hướng dẫn khôi phục tới: $email'),
-          backgroundColor: Colors.green,
-        ),
+      AppSnackBar.success(
+        context,
+        'Đã gửi hướng dẫn khôi phục tới: $email',
       );
       
       // Sau khi gửi thành công có thể cho quay về trang Login

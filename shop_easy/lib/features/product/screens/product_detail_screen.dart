@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shop_easy/core/utils/formatters.dart';
+import 'package:shop_easy/core/widgets/app_snackbar.dart';
 import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/product/models/product_model.dart';
@@ -130,22 +131,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   ? 'Bỏ yêu thích'
                                   : 'Thêm vào yêu thích',
                               onPressed: () {
-                                final isAdded = favorites.toggleFavorite(product);
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                  content: Text(
-                                    isAdded
-                                        ? 'Đã thêm ${product.title} vào danh sách yêu thích'
-                                        : 'Đã xóa ${product.title} khỏi danh sách yêu thích',
-                                    style: TextStyle(
-                                      color: isAdded
-                                          ? scheme.onPrimaryContainer
-                                          : scheme.onErrorContainer,
-                                    ),
-                                  ),
-                                  backgroundColor: isAdded
-                                      ? scheme.primaryContainer
-                                      : scheme.errorContainer,
-                                ),);
+                                final isAdded =
+                                    favorites.toggleFavorite(product);
+                                if (isAdded) {
+                                  AppSnackBar.success(
+                                    context,
+                                    'Đã thêm ${product.title} vào danh sách yêu thích',
+                                  );
+                                } else {
+                                  AppSnackBar.error(
+                                    context,
+                                    'Đã xóa ${product.title} khỏi danh sách yêu thích',
+                                  );
+                                }
                               },
                               icon: Icon(
                                 favorites.isFavorite(product.id)
@@ -281,23 +279,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       onPressed: () {
                         final auth = context.read<AuthProvider>();
                         if (!auth.isAuthenticated) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text(
-                              'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
-                              style: TextStyle(color: scheme.onErrorContainer),
-                            ),
-                            backgroundColor: scheme.errorContainer,
-                          ));
+                          AppSnackBar.error(
+                            context,
+                            'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
+                          );
                           return;
                         }
-                        context.read<CartNotifier>().addProduct(product, quantity: _quantity);
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text(
-                            'Đã thêm ${product.title} vào giỏ hàng',
-                            style: TextStyle(color: scheme.onTertiaryContainer),
-                          ),
-                          backgroundColor: scheme.tertiaryContainer,
-                        ),);
+                        context.read<CartNotifier>().addProduct(
+                          product,
+                          quantity: _quantity,
+                        );
+                        AppSnackBar.success(
+                          context,
+                          'Đã thêm ${product.title} vào giỏ hàng',
+                        );
                       },
                       child: const Text('Thêm vào giỏ'),
                     ),
@@ -309,22 +304,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         final authProvider = context.read<AuthProvider>();
                         final cartProvider = context.read<CartNotifier>();
                         if (authProvider.isAuthenticated) {
-                          cartProvider.addProduct(product, quantity: _quantity);
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text(
-                              'Đã đặt hàng thành công',
-                              style: TextStyle(color: scheme.onSecondaryContainer),
-                            ),
-                            backgroundColor: scheme.secondaryContainer,
-                          ),);
+                          cartProvider.addProduct(
+                            product,
+                            quantity: _quantity,
+                          );
+                          AppSnackBar.success(
+                            context,
+                            'Đã đặt hàng thành công',
+                          );
                         } else {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: Text(
-                              'Vui lòng đăng nhập để đặt hàng',
-                              style: TextStyle(color: scheme.onErrorContainer),
-                            ),
-                            backgroundColor: scheme.errorContainer,
-                          ),);
+                          AppSnackBar.error(
+                            context,
+                            'Vui lòng đăng nhập để đặt hàng',
+                          );
                         }
                       },
                       style: FilledButton.styleFrom(

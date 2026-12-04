@@ -13,6 +13,7 @@ import 'package:shop_easy/features/product/screens/favorite_products_screen.dart
 import 'package:shop_easy/features/profile/widget/profile_header_card.dart';
 import 'package:shop_easy/features/profile/widget/profile_menu_item.dart';
 import 'package:shop_easy/features/settings/screens/settings_screen.dart';
+import 'package:shop_easy/features/weather/screens/weather_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -170,12 +171,28 @@ class ProfileScreen extends StatelessWidget {
                     );
                   },
                 ),
+                ProfileMenuItem(
+                  icon: Icons.wb_sunny_outlined,
+                  title: 'Khác',
+                  subtitle: 'Thời tiết',
+                  accent: const Color(0xFFF59E0B),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const WeatherScreen()),
+                    );
+                  },
+                ),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
-                  onPressed: () {
-                    context.read<AuthProvider>().logout();
-                    context.read<CartNotifier>().clear(); // Clear cart state
-                    context.read<FavoriteNotifier>().clear();
+                  onPressed: () async {
+                    final auth = context.read<AuthProvider>();
+                    final cart = context.read<CartNotifier>();
+                    final favorites = context.read<FavoriteNotifier>();
+                    await auth.logout();
+                    cart.clear();
+                    favorites.clear();
+                    if (!context.mounted) return;
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(

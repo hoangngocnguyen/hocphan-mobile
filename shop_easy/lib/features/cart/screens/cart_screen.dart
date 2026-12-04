@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shop_easy/core/constants/app_colors.dart';
 import 'package:shop_easy/core/utils/formatters.dart';
 import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/cart/models/cart_item_model.dart';
 import 'package:shop_easy/features/product/providers/product_provider.dart';
 import 'package:shop_easy/features/product/screens/product_detail_screen.dart';
+import 'package:shop_easy/core/widgets/app_snackbar.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -45,17 +45,10 @@ class _CartScreenState extends State<CartScreen> {
     final removed = cartNotifier.removeAt(index);
     if (removed == null) return;
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Đã xóa ${removed.title} khỏi giỏ hàng'),
-          action: SnackBarAction(
-            label: 'Hoàn tác',
-            onPressed: () => cartNotifier.restoreItem(removed, index),
-          ),
-        ),
-      );
+    AppSnackBar.info(
+      context,
+      'Đã xóa ${removed.title} khỏi giỏ hàng',
+    );
   }
 
   Future<void> _openProductDetail(CartItem item) async {
@@ -66,13 +59,9 @@ class _CartScreenState extends State<CartScreen> {
 
     final product = productProvider.selectedProduct;
     if (product == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            productProvider.error ?? 'Không thể mở chi tiết sản phẩm',
-          ),
-          backgroundColor: AppColors.error,
-        ),
+      AppSnackBar.error(
+        context,
+        productProvider.error ?? 'Không thể mở chi tiết sản phẩm',
       );
       return;
     }

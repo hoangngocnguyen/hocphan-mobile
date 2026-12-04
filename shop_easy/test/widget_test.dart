@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:shop_easy/core/theme/theme_controller.dart';
+import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/main.dart';
 
 void main() {
@@ -21,11 +22,21 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
 
     await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) => ThemeController(preferences: prefs),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => ThemeController(preferences: prefs),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => AuthProvider(preferences: prefs),
+          ),
+        ],
         child: const ShopEasyApp(),
       ),
     );
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump();
 
     expect(find.byType(MaterialApp), findsOneWidget);
   });

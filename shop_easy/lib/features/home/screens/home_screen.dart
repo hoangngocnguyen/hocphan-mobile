@@ -11,7 +11,7 @@ import 'package:shop_easy/features/product/providers/product_provider.dart';
 import 'package:shop_easy/features/product/providers/favorite_notifier.dart';
 import 'package:shop_easy/features/product/screens/product_detail_screen.dart';
 import 'package:shop_easy/features/product/widgets/product_cart.dart';
-import 'package:shop_easy/features/weather/screens/weather_screen.dart';
+import 'package:shop_easy/core/widgets/app_snackbar.dart';
 
 class HomeScreen extends StatefulWidget {
   final bool isLoggedIn;
@@ -122,16 +122,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const WeatherScreen()),
-                    );
-                  },
-                  icon: const Icon(Icons.wb_sunny_outlined, size: 26),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
@@ -353,43 +343,34 @@ class _HomeScreenState extends State<HomeScreen> {
             addToCart: () {
               final auth = context.read<AuthProvider>();
               if (!auth.isAuthenticated) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text(
-                      'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
-                    ),
-                    backgroundColor: scheme.errorContainer,
-                  ),
+                AppSnackBar.error(
+                  context,
+                  'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
                 );
                 return;
               }
 
               context.read<CartNotifier>().addProduct(product);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Đã thêm ${product.title} vào giỏ hàng'),
-                  backgroundColor: scheme.tertiaryContainer,
-                ),
+              AppSnackBar.success(
+                context,
+                'Đã thêm ${product.title} vào giỏ hàng',
               );
             },
             onFavoritePressed: () {
-              final isAdded = context.read<FavoriteNotifier>().toggleFavorite(product);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    isAdded
-                        ? 'Đã thêm ${product.title} vào danh sách yêu thích'
-                        : 'Đã xóa ${product.title} khỏi danh sách yêu thích',
-                    style: TextStyle(
-                      color: isAdded
-                          ? scheme.onPrimaryContainer
-                          : scheme.onErrorContainer,
-                    ),
-                  ),
-                  backgroundColor:
-                      isAdded ? scheme.primaryContainer : scheme.errorContainer,
-                ),
-              );
+              final isAdded = context
+                  .read<FavoriteNotifier>()
+                  .toggleFavorite(product);
+              if (isAdded) {
+                AppSnackBar.success(
+                  context,
+                  'Đã thêm ${product.title} vào danh sách yêu thích',
+                );
+              } else {
+                AppSnackBar.error(
+                  context,
+                  'Đã xóa ${product.title} khỏi danh sách yêu thích',
+                );
+              }
             },
             onTap: () {
               Navigator.push(

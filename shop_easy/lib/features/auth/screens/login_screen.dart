@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shop_easy/core/constants/app_colors.dart';
+import 'package:shop_easy/core/widgets/app_snackbar.dart';
 import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/auth/screens/forgot_password_screen.dart';
 import 'package:shop_easy/features/auth/screens/register_screen.dart';
@@ -16,9 +16,24 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
+  bool _rememberLogin = false;
+  bool _initializedRememberLogin = false;
 
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initializedRememberLogin) {
+      final auth = context.read<AuthProvider>();
+      _rememberLogin = auth.isRememberLoginEnabled;
+      if (auth.savedUsername.isNotEmpty) {
+        _emailController.text = auth.savedUsername;
+      }
+      _initializedRememberLogin = true;
+    }
+  }
 
   @override
   void dispose() {
@@ -32,16 +47,18 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = _passwordController.text.trim();
 
     if (username.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Vui lòng nhập tên đăng nhập và mật khẩu.'),
-          backgroundColor: Theme.of(context).colorScheme.errorContainer,
-        ),
+      AppSnackBar.error(
+        context,
+        'Vui lòng nhập tên đăng nhập và mật khẩu.',
       );
       return;
     }
 
-    final ok = await context.read<AuthProvider>().login(username, password);
+    final ok = await context.read<AuthProvider>().login(
+      username,
+      password,
+      rememberLogin: _rememberLogin,
+    );
     if (ok && mounted) {
       final user = context.read<AuthProvider>().user;
       if (user != null) {
@@ -58,6 +75,13 @@ class _LoginScreenState extends State<LoginScreen> {
         (route) => false,
       );
     }
+  }
+
+  void _showGoogleLoginInDevelopment() {
+    AppSnackBar.info(
+      context,
+      'Tính năng đăng nhập Google đang phát triển',
+    );
   }
 
   @override
@@ -158,7 +182,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       TextButton(
                         onPressed: () async {
-                          final messenger = ScaffoldMessenger.maybeOf(context);
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -166,7 +189,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           );
 
-                          if (!mounted) return;
+                          if (!context.mounted) return;
 
                           if (result != null) {
                             setState(() {
@@ -175,13 +198,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   result['password'] ?? '';
                             });
 
-                            messenger?.showSnackBar(
-                              SnackBar(
-                                content: const Text(
-                                  'Đăng ký tài khoản thành công! Vui lòng đăng nhập.',
-                                ),
-                                backgroundColor: scheme.tertiaryContainer,
-                              ),
+                            AppSnackBar.success(
+                              context,
+                              'Đăng ký tài khoản thành công! Vui lòng đăng nhập.',
                             );
                           }
                         },
@@ -216,6 +235,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 12),
                   ],
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: const Text('Ghi nhớ đăng nhập'),
+                    value: _rememberLogin,
+                    onChanged: auth.isLoading
+                        ? null
+                        : (value) {
+                            setState(() {
+                              _rememberLogin = value ?? false;
+                            });
+                          },
+                  ),
+                  const SizedBox(height: 8),
                   FilledButton(
                     onPressed: auth.isLoading ? null : _handleLogin,
                     style: FilledButton.styleFrom(
@@ -235,6 +268,30 @@ class _LoginScreenState extends State<LoginScreen> {
                             'Đăng nhập',
                             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                           ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _showGoogleLoginInDevelopment,
+                    icon: Icon(
+                      Icons.g_mobiledata_rounded,
+                      size: 28,
+                      color: scheme.primary,
+                    ),
+                    label: Text(
+                      'Đăng nhập bằng Google',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      side: BorderSide(color: scheme.outline),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
                 ],

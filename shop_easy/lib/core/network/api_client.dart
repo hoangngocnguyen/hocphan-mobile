@@ -15,6 +15,16 @@ class ApiClient {
     dio.options.headers['Authorization'] = 'Bearer $token';
   }
 
+  static String? getAuthToken() {
+    final authorization = dio.options.headers['Authorization'];
+    if (authorization is! String) return null;
+
+    const prefix = 'Bearer ';
+    if (!authorization.startsWith(prefix)) return null;
+    final token = authorization.substring(prefix.length).trim();
+    return token.isEmpty ? null : token;
+  }
+
   static void clearAuthToken() {
     dio.options.headers.remove('Authorization');
   }

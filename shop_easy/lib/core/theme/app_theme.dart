@@ -209,7 +209,12 @@ class AppTheme {
           if (states.contains(WidgetState.selected)) return scheme.primary;
           return scheme.surfaceContainerHighest;
         }),
-        trackOutlineColor: WidgetStatePropertyAll(Colors.transparent),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return Colors.transparent;
+          }
+          return scheme.outline;
+        }),
       ),
       dividerTheme: DividerThemeData(
         color: scheme.outlineVariant,
@@ -256,6 +261,20 @@ class AppTheme {
         circularTrackColor: scheme.surfaceContainerHighest,
       ),
       dividerColor: scheme.outlineVariant,
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor:
+            isDark ? scheme.inverseSurface : scheme.surfaceContainerHighest,
+        contentTextStyle: TextStyle(
+          color: isDark ? scheme.onInverseSurface : scheme.onSurface,
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        insetPadding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      ),
     );
   }
 
