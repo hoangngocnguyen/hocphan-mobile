@@ -8,6 +8,7 @@ import 'package:shop_easy/features/cart/screens/cart_screen.dart';
 import 'package:shop_easy/features/chat/screens/chat_screen.dart';
 import 'package:shop_easy/features/product/models/product_model.dart';
 import 'package:shop_easy/features/product/providers/product_provider.dart';
+import 'package:shop_easy/features/product/providers/favorite_notifier.dart';
 import 'package:shop_easy/features/product/screens/product_detail_screen.dart';
 import 'package:shop_easy/features/product/widgets/product_cart.dart';
 import 'package:shop_easy/features/weather/screens/weather_screen.dart';
@@ -281,6 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildBody(ProductProvider provider, List<Product> products) {
     final scheme = Theme.of(context).colorScheme;
+    final favorites = context.watch<FavoriteNotifier>();
 
     if (provider.isLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -344,8 +346,10 @@ class _HomeScreenState extends State<HomeScreen> {
           }
 
           final product = products[index];
+          final isFavorite = favorites.isFavorite(product.id);
           return ProductCart(
             product: product,
+            isFavorite: isFavorite,
             addToCart: () {
               final auth = context.read<AuthProvider>();
               if (!auth.isAuthenticated) {
@@ -369,10 +373,21 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             },
             onFavoritePressed: () {
+              final isAdded = context.read<FavoriteNotifier>().toggleFavorite(product);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: const Text('Đã lưu sản phẩm yêu thích'),
-                  backgroundColor: scheme.primaryContainer,
+                  content: Text(
+                    isAdded
+                        ? 'Đã thêm ${product.title} vào danh sách yêu thích'
+                        : 'Đã xóa ${product.title} khỏi danh sách yêu thích',
+                    style: TextStyle(
+                      color: isAdded
+                          ? scheme.onPrimaryContainer
+                          : scheme.onErrorContainer,
+                    ),
+                  ),
+                  backgroundColor:
+                      isAdded ? scheme.primaryContainer : scheme.errorContainer,
                 ),
               );
             },

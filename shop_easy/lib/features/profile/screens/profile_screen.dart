@@ -8,6 +8,8 @@ import 'package:shop_easy/features/auth/screens/login_screen.dart';
 import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/cart/screens/cart_screen.dart';
 import 'package:shop_easy/features/order/screens/order_screen.dart';
+import 'package:shop_easy/features/product/providers/favorite_notifier.dart';
+import 'package:shop_easy/features/product/screens/favorite_products_screen.dart';
 import 'package:shop_easy/features/profile/widget/profile_header_card.dart';
 import 'package:shop_easy/features/profile/widget/profile_menu_item.dart';
 import 'package:shop_easy/features/settings/screens/settings_screen.dart';
@@ -20,6 +22,7 @@ class ProfileScreen extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final user = context.watch<AuthProvider>().user;
     final cart = context.watch<CartNotifier>();
+    final favorites = context.watch<FavoriteNotifier>();
     final loggedIn = user != null;
 
     if (loggedIn) {
@@ -156,15 +159,23 @@ class ProfileScreen extends StatelessWidget {
                 ProfileMenuItem(
                   icon: Icons.favorite_rounded,
                   title: 'Sản phẩm yêu thích',
-                  subtitle: '12 sản phẩm',
+                  subtitle: '${favorites.count} sản phẩm',
                   accent: const Color(0xFFEC4899),
-                  onTap: () {},
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const FavoriteProductsScreen(),
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: () {
                     context.read<AuthProvider>().logout();
                     context.read<CartNotifier>().clear(); // Clear cart state
+                    context.read<FavoriteNotifier>().clear();
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(

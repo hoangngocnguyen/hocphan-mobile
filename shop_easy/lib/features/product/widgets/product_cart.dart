@@ -8,6 +8,7 @@ class ProductCart extends StatelessWidget {
   final VoidCallback addToCart;
   final VoidCallback onFavoritePressed;
   final VoidCallback? onTap;
+  final bool isFavorite;
 
   const ProductCart({
     super.key,
@@ -15,6 +16,7 @@ class ProductCart extends StatelessWidget {
     required this.addToCart,
     required this.onFavoritePressed,
     this.onTap,
+    this.isFavorite = false,
   });
 
   @override
@@ -97,9 +99,13 @@ class ProductCart extends StatelessWidget {
                       child: IconButton(
                         padding: EdgeInsets.zero,
                         icon: Icon(
-                          Icons.favorite_border,
+                          isFavorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border,
                           size: 16,
-                          color: scheme.onSurfaceVariant,
+                          color: isFavorite
+                              ? scheme.error
+                              : scheme.onSurfaceVariant,
                         ),
                         onPressed: onFavoritePressed,
                       ),

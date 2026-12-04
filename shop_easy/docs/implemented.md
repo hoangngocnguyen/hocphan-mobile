@@ -127,3 +127,65 @@ Tài liệu này tổng hợp hiện trạng các phần đã hoàn thành trong
 - Viết lại `CartScreen` dùng `CartNotifier`: loading/error/empty state, danh sách API, tăng/giảm, xóa, hoàn tác và đồng bộ tổng tiền.
 - Logout gọi `CartNotifier.clear()` để không giữ giỏ của người dùng cũ trong RAM.
 - Các thay đổi sửa/xóa giỏ chỉ lưu trong phiên RAM vì DummyJSON không cung cấp mutation API cho cart trong phạm vi triển khai này.
+
+## 8. Giao diện tối theo Material 3 (`AppTheme` & `ColorScheme`)
+
+- Hoàn thiện `AppTheme.lightTheme` và `AppTheme.darkTheme` trong `lib/core/theme/app_theme.dart`.
+- Dark theme sử dụng nền trung tính tối, không dùng xanh dương chói làm nền AppBar:
+  - Background: `#121318`.
+  - Surface: `#1C1F26`.
+  - Surface container high: `#242832`.
+  - Text chính: `#ECEEF4`.
+  - Text phụ: `#B2B7C2`.
+  - Primary tối tương phản: `#91B7F5`.
+- Cấu hình thống nhất Material 3 cho AppBar, Card, NavigationBar, TabBar, Input, Button, Chip, Dialog, BottomSheet, Switch, Divider và ProgressIndicator.
+- Thêm `AppSemanticColors` bằng `ThemeExtension` trong `lib/core/constants/app_colors.dart` cho các màu ngữ nghĩa như nền ảnh sản phẩm, placeholder và control surface.
+- Các màn hình mua sắm, hồ sơ, xác thực, thông báo, chat, weather và admin đã ưu tiên đọc màu từ `ColorScheme` thay vì hardcode `Colors.white`, `Colors.black`, `AppColors.surface`, `AppColors.background`, `AppColors.textPrimary`, `AppColors.textSecondary` hoặc mã màu Light-only.
+- Badge trạng thái đơn hàng, trạng thái thành công/cảnh báo/lỗi và snackbar được ánh xạ sang `primaryContainer`, `secondaryContainer`, `tertiaryContainer`, `errorContainer` cùng màu `on*` tương ứng để có độ tương phản tốt ở cả hai theme.
+- `BottomNavigationBar/NavigationBar`, search, category chip, product card, product detail, cart summary và card hồ sơ đã được theme hóa động.
+- `WeatherCard` giữ gradient xanh nhưng dùng tone xanh tối dịu trong Dark Mode để tránh độ chói.
+- `ProductCart` có khung ảnh trung tính xung quanh ảnh, giúp sản phẩm tối như mascara/lipstick không chìm vào nền card tối.
+- Hộp thoại xác nhận đăng xuất, bottom sheet chọn ngôn ngữ/cỡ chữ, profile detail sheet và notification card đều theo `surfaceContainer` và `outlineVariant` của theme hiện tại.
+
+## 9. Danh sách sản phẩm yêu thích trong RAM
+
+- Thêm `FavoriteNotifier` tại `lib/features/product/providers/favorite_notifier.dart`.
+- `FavoriteNotifier` kế thừa `ChangeNotifier` và quản lý danh sách `List<Product>` trong RAM:
+  - `favorites`: danh sách yêu thích không cho sửa trực tiếp từ ngoài.
+  - `count`: số lượng sản phẩm yêu thích.
+  - `isFavorite(productId)`: kiểm tra trạng thái yêu thích của sản phẩm.
+  - `toggleFavorite(product)`: thêm hoặc bỏ sản phẩm và gọi `notifyListeners()`.
+  - `removeFavorite(productId)`: bỏ một sản phẩm khỏi danh sách.
+  - `clear()`: xóa danh sách khi đăng xuất.
+- Đăng ký `FavoriteNotifier` app-wide trong `MultiProvider` của `lib/main.dart`.
+- Cơ chế này đang lưu tạm trong RAM, không dùng `SharedPreferences`, nên dữ liệu yêu thích sẽ mất khi restart app.
+- Khi đăng xuất:
+  - `CartNotifier.clear()` xóa giỏ trong RAM.
+  - `FavoriteNotifier.clear()` xóa danh sách yêu thích trong RAM.
+- `HomeScreen` theo dõi `FavoriteNotifier` và truyền trạng thái `isFavorite` vào `ProductCart`.
+- `ProductCart` hiển thị:
+  - `Icons.favorite_border` khi chưa yêu thích.
+  - `Icons.favorite_rounded` và màu `scheme.error` khi đã yêu thích.
+- `ProductDetailScreen` theo dõi trạng thái yêu thích theo `product.id` và làm icon trái tim trên ảnh chuyển active tức thì.
+- Tất cả luồng thêm/bỏ yêu thích đều gọi `FavoriteNotifier.toggleFavorite/removeFavorite`; không lưu trạng thái riêng lẻ trong từng Widget.
+- Thêm `FavoriteProductsScreen` tại `lib/features/product/screens/favorite_products_screen.dart`:
+  - Hiển thị danh sách yêu thích bằng `GridView` hai cột.
+  - Hiển thị empty state khi chưa có sản phẩm.
+  - Click thẻ hoặc ảnh mở `ProductDetailScreen`.
+  - Click trái tim bỏ sản phẩm khỏi danh sách.
+  - Click “Thêm vào giỏ” thêm sản phẩm với quantity mặc định `1` sau khi xác nhận đã đăng nhập.
+- `ProfileScreen` theo dõi `FavoriteNotifier.count`, hiển thị subtitle dạng `N sản phẩm` và điều hướng tới `FavoriteProductsScreen`.
+- `ProductDetailScreen` hỗ trợ chọn số lượng bằng nút `-`/`+`, giới hạn từ `1` đến `99`.
+- “Thêm vào giỏ” và “Mua ngay” trong `ProductDetailScreen` dùng số lượng `_quantity` thay vì luôn cộng `1`.
+- SnackBar liên quan yêu thích/mua hàng dùng màu theme động:
+  - Thêm yêu thích: `primaryContainer` + `onPrimaryContainer`.
+  - Bỏ yêu thích: `errorContainer` + `onErrorContainer`.
+  - Thêm giỏ hàng/thành công: `tertiaryContainer` + `onTertiaryContainer` hoặc container phù hợp.
+  - Yêu cầu đăng nhập/lỗi: `errorContainer` + `onErrorContainer`.
+
+## Ghi chú cho agent tiếp theo
+
+- Khi thêm màn hình mới, không hardcode nền trắng/xám/đen hoặc màu text tương ứng; lấy màu từ `Theme.of(context).colorScheme` và các `ThemeExtension` hiện có.
+- Khi chỉnh màu semantic, ưu tiên cặp `container/onContainer` để giữ contrast ở cả Light và Dark Mode.
+- Khi làm tính năng yêu thích mới, dùng `FavoriteNotifier` thay vì tạo `bool` hoặc `Set<int>` cục bộ trong từng màn hình.
+- `FavoriteNotifier` hiện chỉ lưu RAM. Không mô tả feature này là persistent khi người dùng restart app hoặc chưa được implement `SharedPreferences` theo user ID.

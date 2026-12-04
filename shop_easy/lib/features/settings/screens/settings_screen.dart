@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shop_easy/core/constants/app_colors.dart';
 import 'package:shop_easy/core/theme/theme_controller.dart';
+import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
+import 'package:shop_easy/features/product/providers/favorite_notifier.dart';
 import 'package:shop_easy/features/main/screens/main_layout_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -101,6 +103,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             FilledButton(
               onPressed: () {
+                context.read<CartNotifier>().clear();
+                context.read<FavoriteNotifier>().clear();
                 Navigator.pop(context, true);
                 Navigator.pushAndRemoveUntil(
                   context,

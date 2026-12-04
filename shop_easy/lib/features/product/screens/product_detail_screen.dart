@@ -4,6 +4,7 @@ import 'package:shop_easy/core/utils/formatters.dart';
 import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/product/models/product_model.dart';
+import 'package:shop_easy/features/product/providers/favorite_notifier.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -17,6 +18,7 @@ class ProductDetailScreen extends StatefulWidget {
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
+  int _quantity = 1;
 
   List<String> get _imageUrls {
     if (widget.product.images.isNotEmpty) return widget.product.images;
@@ -35,6 +37,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final favorites = context.watch<FavoriteNotifier>();
+
     final product = widget.product;
     final imageUrls = _imageUrls;
 
@@ -121,9 +125,36 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               shape: BoxShape.circle,
                               border: Border.all(color: scheme.outlineVariant),
                             ),
-                            child: Icon(
-                              Icons.favorite_border_rounded,
-                              color: scheme.onSurface,
+                            child: IconButton(
+                              tooltip: favorites.isFavorite(product.id)
+                                  ? 'Bỏ yêu thích'
+                                  : 'Thêm vào yêu thích',
+                              onPressed: () {
+                                final isAdded = favorites.toggleFavorite(product);
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                  content: Text(
+                                    isAdded
+                                        ? 'Đã thêm ${product.title} vào danh sách yêu thích'
+                                        : 'Đã xóa ${product.title} khỏi danh sách yêu thích',
+                                    style: TextStyle(
+                                      color: isAdded
+                                          ? scheme.onPrimaryContainer
+                                          : scheme.onErrorContainer,
+                                    ),
+                                  ),
+                                  backgroundColor: isAdded
+                                      ? scheme.primaryContainer
+                                      : scheme.errorContainer,
+                                ),);
+                              },
+                              icon: Icon(
+                                favorites.isFavorite(product.id)
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                color: favorites.isFavorite(product.id)
+                                    ? scheme.error
+                                    : scheme.onSurface,
+                              ),
                             ),
                           ),
                         ),
@@ -251,14 +282,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         final auth = context.read<AuthProvider>();
                         if (!auth.isAuthenticated) {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: const Text('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng'),
+                            content: Text(
+                              'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
+                              style: TextStyle(color: scheme.onErrorContainer),
+                            ),
                             backgroundColor: scheme.errorContainer,
                           ));
                           return;
                         }
-                        context.read<CartNotifier>().addProduct(product);
+                        context.read<CartNotifier>().addProduct(product, quantity: _quantity);
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text('Đã thêm ${product.title} vào giỏ hàng'),
+                          content: Text(
+                            'Đã thêm ${product.title} vào giỏ hàng',
+                            style: TextStyle(color: scheme.onTertiaryContainer),
+                          ),
                           backgroundColor: scheme.tertiaryContainer,
                         ),);
                       },
@@ -272,14 +309,20 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         final authProvider = context.read<AuthProvider>();
                         final cartProvider = context.read<CartNotifier>();
                         if (authProvider.isAuthenticated) {
-                          cartProvider.addProduct(product);
+                          cartProvider.addProduct(product, quantity: _quantity);
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: const Text('Đã đặt hàng thành công'),
+                            content: Text(
+                              'Đã đặt hàng thành công',
+                              style: TextStyle(color: scheme.onSecondaryContainer),
+                            ),
                             backgroundColor: scheme.secondaryContainer,
                           ),);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            content: const Text('Vui lòng đăng nhập để đặt hàng'),
+                            content: Text(
+                              'Vui lòng đăng nhập để đặt hàng',
+                              style: TextStyle(color: scheme.onErrorContainer),
+                            ),
                             backgroundColor: scheme.errorContainer,
                           ),);
                         }
@@ -293,6 +336,57 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         ),
                       ),
                       child: const Text('Mua ngay'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Text(
+                    'Số lượng',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: scheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: scheme.outlineVariant),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Giảm số lượng',
+                          onPressed: _quantity > 1
+                              ? () => setState(() => _quantity--)
+                              : null,
+                          icon: const Icon(Icons.remove_rounded),
+                        ),
+                        SizedBox(
+                          width: 44,
+                          child: Text(
+                            '$_quantity',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Tăng số lượng',
+                          onPressed: _quantity < 99
+                              ? () => setState(() => _quantity++)
+                              : null,
+                          icon: const Icon(Icons.add_rounded),
+                        ),
+                      ],
                     ),
                   ),
                 ],
