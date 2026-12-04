@@ -234,22 +234,53 @@ class ProfileScreen extends StatelessWidget {
             ? digits.substring(digits.length - 4)
             : (digits.isEmpty ? '----' : digits);
 
-        return _buildSheet(
-          sheetContext,
-          title: 'Phương thức thanh toán',
-          icon: Icons.payment_rounded,
-          accent: const Color(0xFF10B981),
-          rows: {
-            'Loại thẻ': bank.cardType.isNotEmpty
-                ? bank.cardType
-                : 'Chưa cập nhật',
-            'Số thẻ': '•••• •••• •••• $lastFour',
-            'Ngày hết hạn': bank.cardExpire.isNotEmpty
-                ? bank.cardExpire
-                : 'Chưa cập nhật',
-            'Loại tiền tệ': bank.currency.isNotEmpty
-                ? bank.currency
-                : 'Chưa cập nhật',
+        var isCardNumberVisible = false;
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            final cardNumber = isCardNumberVisible
+                ? (digits.isEmpty
+                      ? 'Chưa cập nhật'
+                      : RegExp(r'.{1,4}')
+                            .allMatches(digits)
+                            .map((match) => match.group(0))
+                            .join(' '))
+                : '•••• •••• •••• $lastFour';
+
+            return _buildSheet(
+              sheetContext,
+              title: 'Phương thức thanh toán',
+              icon: Icons.payment_rounded,
+              accent: const Color(0xFF10B981),
+              rows: {
+                'Loại thẻ': bank.cardType.isNotEmpty
+                    ? bank.cardType
+                    : 'Chưa cập nhật',
+                'Số thẻ': cardNumber,
+                'Ngày hết hạn': bank.cardExpire.isNotEmpty
+                    ? bank.cardExpire
+                    : 'Chưa cập nhật',
+                'Loại tiền tệ': bank.currency.isNotEmpty
+                    ? bank.currency
+                    : 'Chưa cập nhật',
+              },
+              trailingWidgets: {
+                'Số thẻ': IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: isCardNumberVisible ? 'Ẩn số thẻ' : 'Hiện số thẻ',
+                  onPressed: () {
+                    setSheetState(() {
+                      isCardNumberVisible = !isCardNumberVisible;
+                    });
+                  },
+                  icon: Icon(
+                    isCardNumberVisible
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    color: AppColors.primary,
+                  ),
+                ),
+              },
+            );
           },
         );
       },
@@ -262,6 +293,7 @@ class ProfileScreen extends StatelessWidget {
     required IconData icon,
     required Color accent,
     required Map<String, String> rows,
+    Map<String, Widget>? trailingWidgets,
   }) {
     return SafeArea(
       top: false,
@@ -332,6 +364,8 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (trailingWidgets != null && trailingWidgets[entry.key] != null)
+                      trailingWidgets[entry.key]!,
                   ],
                 ),
               ),
