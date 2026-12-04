@@ -73,3 +73,57 @@ Tài liệu này tổng hợp hiện trạng các phần đã hoàn thành trong
 - **Xác nhận kiểm tra**:
   - Các file model và giao diện hồ sơ đã được format bằng Dart formatter.
   - Không phát sinh lỗi phân tích trong `user_model.dart`, `profile_header_card.dart`, `profile_screen.dart` và `main_layout_screen.dart`.
+
+## 6. Lọc sản phẩm theo danh mục trên trang chủ
+
+- **Tích hợp danh mục DummyJSON**:
+  - `ProductService.getCategories()` lấy danh sách slug từ `GET https://dummyjson.com/products/category-list`.
+  - `ProductService.getProductsByCategory(String slug)` lấy sản phẩm từ `GET https://dummyjson.com/products/category/<slug>`.
+  - Dữ liệu danh mục và sản phẩm được chuyển thành `List<String>` và `List<Product>` trong service; màn hình không đọc JSON trực tiếp.
+
+- **Cập nhật `ProductProvider`**:
+  - Bổ sung trạng thái `_searchKeyword` để Provider theo dõi đang ở chế độ tìm kiếm.
+  - `selectCategory(String? slug)`:
+    - `slug == null` chuyển về danh sách tất cả bằng `fetchProducts()`.
+    - Có slug thì gọi API theo danh mục, đặt `_selectedCategory`, tắt phân trang và hiển thị trạng thái loading.
+  - `search(String keyword)` đặt trạng thái tìm kiếm, xóa danh mục đang chọn và lấy kết quả bằng API `/products/search`.
+  - `fetchProducts()` reset danh mục, từ khóa tìm kiếm và khôi phục phân trang.
+  - `loadMore()` không thực thi khi đang lọc danh mục hoặc đang tìm kiếm.
+  - `refresh()` giữ đúng chế độ hiện tại: làm mới danh mục đang chọn, kết quả tìm kiếm hoặc danh sách tất cả.
+
+- **Cập nhật `HomeScreen`**:
+  - Thêm hàng chip danh mục cuộn ngang ngay dưới thanh tìm kiếm.
+  - Chip “Tất cả” đứng đầu; dữ liệu chip còn lại được tạo từ `ProductProvider.categories`.
+  - Slug danh mục được đổi thành nhãn dễ đọc, ví dụ `mens-watches` → `Mens Watches`.
+  - Chip đang chọn được tô màu chính của theme và đổi màu chữ sang trắng; chip khác dùng màu nền phụ.
+  - Chạm danh mục xóa ô tìm kiếm và gọi `selectCategory(slug)`.
+  - Chạm “Tất cả” gọi `selectCategory(null)` để tải lại danh sách phân trang.
+  - Thêm nút xóa trong ô tìm kiếm để quay lại danh sách tất cả.
+
+- **Đồng bộ trạng thái lọc**:
+  - Chọn danh mục xóa từ khóa tìm kiếm để tránh hai bộ lọc hoạt động đồng thời.
+  - Tìm kiếm xóa `selectedCategory`, đồng thời tắt tải thêm và phân trang.
+  - Chip “Tất cả” chỉ được đánh dấu chọn khi không có danh mục và không có tìm kiếm đang hoạt động.
+
+- **Trạng thái giao diện**:
+  - Ưu tiên hiển thị loading khi đang gọi API.
+  - Khi API lỗi và không có sản phẩm, hiển thị thông báo lỗi cùng nút “Thử lại”.
+  - Nút thử lại gọi `refresh()` để làm mới đúng danh mục, tìm kiếm hoặc danh sách hiện tại.
+  - Khi không có kết quả, hiển thị “Không tìm thấy sản phẩm phù hợp”.
+  - Khi có dữ liệu, hiển thị `GridView`; Pull-to-refresh cũng làm mới đúng chế độ đang chọn.
+
+- **Kiểm tra**:
+  - Các file `product_provider.dart` và `home_screen.dart` đã được Dart formatter xử lý.
+  - Không phát sinh lỗi phân tích trong hai file thay đổi chính.
+
+## 7. Giỏ hàng theo người dùng với DummyJSON
+
+- Thêm `CartItem` model để chuẩn hóa dữ liệu giỏ: id, title, price, quantity, discountPercentage và thumbnail.
+- Thêm `CartService.getCartByUserId(int userId)` gọi `GET https://dummyjson.com/carts/user/{userId}`.
+- Thêm `CartNotifier` quản lý giỏ trong RAM: tải dữ liệu API, thêm trùng sản phẩm cộng quantity, tăng/giảm/xóa/hoàn tác và tính tổng quantity/subtotal.
+- Đăng ký `CartNotifier` trong `lib/main.dart` và tải giỏ sau khi đăng nhập thành công theo `AuthProvider.user.id`.
+- Chưa đăng nhập khi thêm giỏ ở trang chủ hoặc chi tiết sản phẩm sẽ hiển thị SnackBar: “Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng”.
+- Badge giỏ hàng trên trang chủ lấy tổng quantity từ `CartNotifier`, thay số lượng cố định trước đó.
+- Viết lại `CartScreen` dùng `CartNotifier`: loading/error/empty state, danh sách API, tăng/giảm, xóa, hoàn tác và đồng bộ tổng tiền.
+- Logout gọi `CartNotifier.clear()` để không giữ giỏ của người dùng cũ trong RAM.
+- Các thay đổi sửa/xóa giỏ chỉ lưu trong phiên RAM vì DummyJSON không cung cấp mutation API cho cart trong phạm vi triển khai này.

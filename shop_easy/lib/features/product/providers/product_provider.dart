@@ -9,6 +9,7 @@ class ProductProvider extends ChangeNotifier {
   List<Product> _products = [];
   List<String> _categories = [];
   String? _selectedCategory;
+  String _searchKeyword = '';
   Product? _selectedProduct;
   bool _isLoading = false;
   bool _isLoadingMore = false;
@@ -21,6 +22,7 @@ class ProductProvider extends ChangeNotifier {
   List<Product> get products => _products;
   List<String> get categories => _categories;
   String? get selectedCategory => _selectedCategory;
+  String get searchKeyword => _searchKeyword;
   Product? get selectedProduct => _selectedProduct;
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
@@ -28,13 +30,15 @@ class ProductProvider extends ChangeNotifier {
   String? get error => _error;
 
   ProductProvider({ProductService? service})
-      : _service = service ?? ProductService();
+    : _service = service ?? ProductService();
 
   /// Load trang đầu tiên
   Future<void> fetchProducts() async {
     _isLoading = true;
     _error = null;
     _selectedCategory = null;
+    _searchKeyword = '';
+    _hasMore = true;
     notifyListeners();
 
     try {
@@ -57,7 +61,7 @@ class ProductProvider extends ChangeNotifier {
       _categories = await _service.getCategories();
       notifyListeners();
     } catch (_) {
-      // Giữ danh sách rỗng nếu tải danh mục thất bại
+      // Giữ danh sách rỗng nếu tải danh mục thất bại.
     }
   }
 
@@ -67,7 +71,9 @@ class ProductProvider extends ChangeNotifier {
       await fetchProducts();
       return;
     }
+
     _selectedCategory = slug;
+    _searchKeyword = '';
     _isLoading = true;
     _error = null;
     _hasMore = false;
@@ -90,7 +96,9 @@ class ProductProvider extends ChangeNotifier {
       await fetchProducts();
       return;
     }
+
     _selectedCategory = null;
+    _searchKeyword = trimmed;
     _isLoading = true;
     _error = null;
     _hasMore = false;
@@ -108,7 +116,12 @@ class ProductProvider extends ChangeNotifier {
 
   /// Load thêm sản phẩm (infinite scroll / phân trang)
   Future<void> loadMore() async {
-    if (_isLoadingMore || !_hasMore || _selectedCategory != null) return;
+    if (_isLoadingMore ||
+        !_hasMore ||
+        _selectedCategory != null ||
+        _searchKeyword.isNotEmpty) {
+      return;
+    }
 
     _isLoadingMore = true;
     notifyListeners();
@@ -145,7 +158,14 @@ class ProductProvider extends ChangeNotifier {
 
   /// Refresh danh sách (pull-to-refresh)
   Future<void> refresh() async {
-    _hasMore = true;
+    if (_selectedCategory != null) {
+      await selectCategory(_selectedCategory);
+      return;
+    }
+    if (_searchKeyword.isNotEmpty) {
+      await search(_searchKeyword);
+      return;
+    }
     await fetchProducts();
   }
 }

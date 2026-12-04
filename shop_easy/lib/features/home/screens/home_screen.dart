@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/auth/screens/login_screen.dart';
 import 'package:shop_easy/features/auth/screens/register_screen.dart';
+import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/cart/screens/cart_screen.dart';
 import 'package:shop_easy/features/chat/screens/chat_screen.dart';
 import 'package:shop_easy/features/product/models/product_model.dart';
@@ -22,20 +24,22 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    // Lần đầu load danh sách sản phẩm từ API
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final provider = context.read<ProductProvider>();
       provider.fetchProducts();
       provider.fetchCategories();
+      final auth = context.read<AuthProvider>();
+      if (auth.isAuthenticated) {
+        context.read<CartNotifier>().loadCart(auth.user!.id);
+      }
     });
 
-    // Lắng nghe scroll để load more (infinite scroll)
     _scrollController.addListener(_onScroll);
   }
 
@@ -50,30 +54,38 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
+  }
+
+  String _categoryLabel(String slug) {
+    if (slug.isEmpty) return '';
+    return slug
+        .replaceAll('-', ' ')
+        .split(' ')
+        .where((word) => word.isNotEmpty)
+        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+        .join(' ');
+  }
+
+  Future<void> _selectCategory(ProductProvider provider, String? slug) async {
+    _searchController.clear();
+    await provider.selectCategory(slug);
   }
 
   @override
   Widget build(BuildContext context) {
     final productProvider = context.watch<ProductProvider>();
-    final allProducts = productProvider.products;
-
-    // Lọc theo search query
-    final filteredProducts = _searchQuery.isEmpty
-        ? allProducts
-        : allProducts
-            .where((product) =>
-                product.title.toLowerCase().contains(_searchQuery.toLowerCase()))
-            .toList();
+    final authProvider = context.watch<AuthProvider>();
+    final cartNotifier = context.watch<CartNotifier>();
+    final isAuthenticated = authProvider.isAuthenticated;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.isLoggedIn ? 'ShopEasy - Trang chủ' : 'ShopEasy - Trang chủ',
-        ),
+        title: const Text('ShopEasy - Trang chủ'),
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        actions: widget.isLoggedIn
+        actions: isAuthenticated
             ? [
                 Stack(
                   alignment: Alignment.center,
@@ -90,7 +102,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: const Icon(
                         Icons.shopping_bag_outlined,
                         color: Colors.white,
-                        size: 28.0,
+                        size: 28,
                       ),
                     ),
                     Positioned(
@@ -103,10 +115,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           color: AppColors.secondary,
                           shape: BoxShape.circle,
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Text(
-                            '2',
-                            style: TextStyle(
+                            '${cartNotifier.itemCount}',
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -118,7 +130,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(width: 8),
-
                 IconButton(
                   onPressed: () {
                     Navigator.push(
@@ -131,12 +142,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: const Icon(
                     Icons.wb_sunny_outlined,
                     color: Colors.white,
-                    size: 26.0,
+                    size: 26,
                   ),
                 ),
                 const SizedBox(width: 8),
-
-                // 2. Nút nhắn tin
                 IconButton(
                   onPressed: () {
                     Navigator.push(
@@ -149,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: const Icon(
                     Icons.chat_bubble_outline_rounded,
                     color: Colors.white,
-                    size: 26.0,
+                    size: 26,
                   ),
                 ),
               ]
@@ -174,8 +183,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
-                    vertical: 8.0,
-                    horizontal: 8.0,
+                    vertical: 8,
+                    horizontal: 8,
                   ),
                   child: OutlinedButton(
                     onPressed: () {
@@ -207,17 +216,13 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           // Thanh tìm kiếm
           Container(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             color: AppColors.surface,
             child: TextField(
+              controller: _searchController,
               textInputAction: TextInputAction.search,
               onSubmitted: (value) {
                 context.read<ProductProvider>().search(value);
-              },
-              onChanged: (value) {
-                setState(() {
-                  _searchQuery = value;
-                });
               },
               decoration: InputDecoration(
                 hintText: 'Tìm sản phẩm...',
@@ -225,6 +230,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   Icons.search,
                   color: AppColors.textSecondary,
                 ),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() {});
+                          context.read<ProductProvider>().fetchProducts();
+                        },
+                        icon: const Icon(Icons.close_rounded),
+                      ),
                 filled: true,
                 fillColor: AppColors.surfaceAlt,
                 contentPadding: const EdgeInsets.symmetric(vertical: 0),
@@ -233,32 +248,101 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderSide: BorderSide.none,
                 ),
               ),
+              onChanged: (_) => setState(() {}),
             ),
           ),
+          _buildCategoryChips(productProvider),
           const SizedBox(height: 8),
 
           // Nội dung chính
           Expanded(
-            child: _buildBody(productProvider, filteredProducts),
+            child: _buildBody(productProvider, productProvider.products),
           ),
         ],
       ),
     );
   }
 
+  Widget _buildCategoryChips(ProductProvider provider) {
+    final isAllSelected =
+        provider.selectedCategory == null && provider.searchKeyword.isEmpty;
+
+    return Container(
+      width: double.infinity,
+      color: AppColors.surface,
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _buildCategoryChip(
+              label: 'Tất cả',
+              selected: isAllSelected,
+              onTap: () => _selectCategory(provider, null),
+            ),
+            const SizedBox(width: 8),
+            ...provider.categories.map((slug) {
+              final selected = provider.selectedCategory == slug;
+              return Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _buildCategoryChip(
+                  label: _categoryLabel(slug),
+                  selected: selected,
+                  onTap: () => _selectCategory(provider, slug),
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(18),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary : AppColors.surfaceAlt,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.divider,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: selected ? Colors.white : AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
+            fontSize: 13,
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildBody(ProductProvider provider, List<Product> products) {
-    // Trạng thái loading lần đầu
-    if (provider.isLoading && provider.products.isEmpty) {
+    if (provider.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // Trạng thái lỗi
     if (provider.error != null && provider.products.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: AppColors.textSecondary),
+            const Icon(
+              Icons.error_outline,
+              size: 48,
+              color: AppColors.textSecondary,
+            ),
             const SizedBox(height: 12),
             Text(
               provider.error!,
@@ -275,7 +359,6 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    // Danh sách rỗng
     if (products.isEmpty) {
       return const Center(
         child: Text(
@@ -285,26 +368,23 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    // Danh sách sản phẩm + load more
     return RefreshIndicator(
       onRefresh: () => provider.refresh(),
       child: GridView.builder(
         controller: _scrollController,
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
           childAspectRatio: 0.73,
         ),
-        // +1 nếu đang load more để hiện indicator ở cuối
         itemCount: products.length + (provider.isLoadingMore ? 1 : 0),
         itemBuilder: (context, index) {
-          // Indicator load more ở cuối danh sách
           if (index >= products.length) {
             return const Center(
               child: Padding(
-                padding: EdgeInsets.all(16.0),
+                padding: EdgeInsets.all(16),
                 child: CircularProgressIndicator(),
               ),
             );
@@ -314,11 +394,23 @@ class _HomeScreenState extends State<HomeScreen> {
           return ProductCart(
             product: product,
             addToCart: () {
+              final auth = context.read<AuthProvider>();
+              if (!auth.isAuthenticated) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
+                    ),
+                    backgroundColor: AppColors.error,
+                  ),
+                );
+                return;
+              }
+
+              context.read<CartNotifier>().addProduct(product);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(
-                    'Đã thêm ${product.title} vào giỏ hàng',
-                  ),
+                  content: Text('Đã thêm ${product.title} vào giỏ hàng'),
                   backgroundColor: AppColors.success,
                 ),
               );
@@ -335,8 +427,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      ProductDetailScreen(product: product),
+                  builder: (context) => ProductDetailScreen(product: product),
                 ),
               );
             },

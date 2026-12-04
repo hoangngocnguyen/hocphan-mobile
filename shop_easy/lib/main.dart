@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shop_easy/features/auth/providers/auth_provider.dart';
+import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/product/providers/product_provider.dart';
 import 'package:shop_easy/features/splash/screens/splash_screen.dart';
 
@@ -18,12 +19,9 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (_) => ThemeController(preferences: prefs),
         ),
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ProductProvider(),
-        ),
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => ProductProvider()),
+        ChangeNotifierProvider(create: (_) => CartNotifier()),
       ],
       child: const ShopEasyApp(),
     ),

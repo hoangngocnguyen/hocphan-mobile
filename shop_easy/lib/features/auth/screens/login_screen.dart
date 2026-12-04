@@ -5,6 +5,7 @@ import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/auth/screens/forgot_password_screen.dart';
 import 'package:shop_easy/features/auth/screens/register_screen.dart';
 import 'package:shop_easy/features/main/screens/main_layout_screen.dart';
+import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -42,13 +43,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final ok = await context.read<AuthProvider>().login(username, password);
     if (ok && mounted) {
+      final user = context.read<AuthProvider>().user;
+      if (user != null) {
+        await context.read<CartNotifier>().loadCart(user.id);
+      }
+      if (!mounted) return;
+
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (context) => const MainLayoutScreen(
-            initialIndex: 0,
-            isLoggedIn: true,
-          ),
+          builder: (context) =>
+              const MainLayoutScreen(initialIndex: 0, isLoggedIn: true),
         ),
         (route) => false,
       );
@@ -77,7 +82,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: AppColors.primaryLight,
-                        border: Border.all(color: AppColors.primary.withValues(alpha: 0.35), width: 2),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.35),
+                          width: 2,
+                        ),
                       ),
                       child: const Icon(
                         Icons.lock_person_rounded,
@@ -100,7 +108,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Text(
                     'Chào mừng bạn quay trở lại, vui lòng đăng nhập để tiếp tục',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 32),
                   TextField(
@@ -109,7 +120,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: InputDecoration(
                       labelText: 'Tên đăng nhập',
                       hintText: 'Nhập tên đăng nhập (vd: emilys)',
-                      prefixIcon: const Icon(Icons.person_outline, color: AppColors.primary),
+                      prefixIcon: const Icon(
+                        Icons.person_outline,
+                        color: AppColors.primary,
+                      ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -122,7 +136,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: InputDecoration(
                       labelText: 'Mật khẩu',
                       hintText: 'Nhập mật khẩu của bạn',
-                      prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primary),
+                      prefixIcon: const Icon(
+                        Icons.lock_outline,
+                        color: AppColors.primary,
+                      ),
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscurePassword
@@ -160,12 +177,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           if (result != null) {
                             setState(() {
                               _emailController.text = result['email'] ?? '';
-                              _passwordController.text = result['password'] ?? '';
+                              _passwordController.text =
+                                  result['password'] ?? '';
                             });
 
                             messenger?.showSnackBar(
                               const SnackBar(
-                                content: Text('Đăng ký tài khoản thành công! Vui lòng đăng nhập.'),
+                                content: Text(
+                                  'Đăng ký tài khoản thành công! Vui lòng đăng nhập.',
+                                ),
                                 backgroundColor: AppColors.success,
                               ),
                             );
@@ -181,7 +201,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const ForgotPasswordScreen(),
+                              builder: (context) =>
+                                  const ForgotPasswordScreen(),
                             ),
                           );
                         },
@@ -196,7 +217,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (auth.error != null) ...[
                     Text(
                       auth.error!,
-                      style: const TextStyle(color: AppColors.error, fontSize: 13),
+                      style: const TextStyle(
+                        color: AppColors.error,
+                        fontSize: 13,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
@@ -223,18 +247,28 @@ class _LoginScreenState extends State<LoginScreen> {
                           )
                         : const Text(
                             'Đăng nhập',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                   ),
                   const SizedBox(height: 24),
                   Row(
                     children: const [
-                      Expanded(child: Divider(thickness: 1, color: AppColors.divider)),
+                      Expanded(
+                        child: Divider(thickness: 1, color: AppColors.divider),
+                      ),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 16),
-                        child: Text('Hoặc', style: TextStyle(color: AppColors.textSecondary)),
+                        child: Text(
+                          'Hoặc',
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
                       ),
-                      Expanded(child: Divider(thickness: 1, color: AppColors.divider)),
+                      Expanded(
+                        child: Divider(thickness: 1, color: AppColors.divider),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 24),
@@ -242,7 +276,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () {},
                     label: const Text(
                       'Tiếp tục với Google',
-                      style: TextStyle(fontSize: 16, color: AppColors.textPrimary),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -251,7 +288,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       side: BorderSide(color: AppColors.divider),
                     ),
-                    icon: const Icon(Icons.g_mobiledata_rounded, color: AppColors.primary),
+                    icon: const Icon(
+                      Icons.g_mobiledata_rounded,
+                      color: AppColors.primary,
+                    ),
                   ),
                 ],
               ),

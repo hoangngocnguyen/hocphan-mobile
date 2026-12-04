@@ -56,7 +56,10 @@ class OrderCard extends StatelessWidget {
                   width: 88,
                   height: 88,
                   color: AppColors.primaryLight,
-                  child: const Icon(Icons.image_not_supported_rounded, color: AppColors.primary),
+                  child: const Icon(
+                    Icons.image_not_supported_rounded,
+                    color: AppColors.primary,
+                  ),
                 );
               },
             ),
@@ -79,7 +82,10 @@ class OrderCard extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: accentColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(999),
@@ -120,7 +126,7 @@ class OrderCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      AppFormatters.formatCurrency(total),
+                      AppFormatters.formatUsd(total),
                       style: const TextStyle(
                         fontSize: 16,
                         color: AppColors.primary,

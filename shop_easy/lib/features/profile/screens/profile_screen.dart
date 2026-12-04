@@ -5,6 +5,7 @@ import 'package:shop_easy/features/admin/screens/admin_dashboard_screen.dart';
 import 'package:shop_easy/features/auth/models/user_model.dart';
 import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/auth/screens/login_screen.dart';
+import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/cart/screens/cart_screen.dart';
 import 'package:shop_easy/features/order/screens/order_screen.dart';
 import 'package:shop_easy/features/profile/widget/profile_header_card.dart';
@@ -88,7 +89,7 @@ class ProfileScreen extends StatelessWidget {
                     );
                   },
                 ),
-                if (user!.isAdmin)
+                if (user.isAdmin)
                   ProfileMenuItem(
                     icon: Icons.dashboard_customize_rounded,
                     title: 'Dashboard Admin',
@@ -131,6 +132,7 @@ class ProfileScreen extends StatelessWidget {
                 OutlinedButton.icon(
                   onPressed: () {
                     context.read<AuthProvider>().logout();
+                    context.read<CartNotifier>().clear(); // Clear cart state
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(

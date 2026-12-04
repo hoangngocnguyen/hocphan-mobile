@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shop_easy/core/constants/app_colors.dart';
 import 'package:shop_easy/core/utils/formatters.dart';
+import 'package:shop_easy/features/auth/providers/auth_provider.dart';
+import 'package:shop_easy/features/cart/providers/cart_notifier.dart';
 import 'package:shop_easy/features/product/models/product_model.dart';
 
 class ProductDetailScreen extends StatefulWidget {
@@ -75,16 +78,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   width: double.infinity,
                                   height: 310,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) => Container(
-                                    color: AppColors.primaryLight,
-                                    child: const Center(
-                                      child: Icon(
-                                        Icons.image_not_supported_rounded,
-                                        size: 52,
-                                        color: AppColors.primary,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Container(
+                                        color: AppColors.primaryLight,
+                                        child: const Center(
+                                          child: Icon(
+                                            Icons.image_not_supported_rounded,
+                                            size: 52,
+                                            color: AppColors.primary,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  ),
                                 ),
                               );
                             },
@@ -109,7 +113,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   ),
                                 ],
                               ),
-                              child: const Icon(Icons.chevron_left_rounded, color: AppColors.textPrimary),
+                              child: const Icon(
+                                Icons.chevron_left_rounded,
+                                color: AppColors.textPrimary,
+                              ),
                             ),
                           ),
                         ),
@@ -130,7 +137,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 ),
                               ],
                             ),
-                            child: const Icon(Icons.favorite_border_rounded, color: AppColors.textPrimary),
+                            child: const Icon(
+                              Icons.favorite_border_rounded,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                         ),
                       ],
@@ -146,7 +156,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           height: 8,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
-                            color: _currentIndex == index ? AppColors.primary : const Color(0xFFBFC9D8),
+                            color: _currentIndex == index
+                                ? AppColors.primary
+                                : const Color(0xFFBFC9D8),
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),
@@ -169,7 +181,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.successSoft,
                       borderRadius: BorderRadius.circular(999),
@@ -234,7 +249,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const Spacer(),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.secondarySoft,
                       borderRadius: BorderRadius.circular(999),
@@ -274,9 +292,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () {
+                        final auth = context.read<AuthProvider>();
+                        if (!auth.isAuthenticated) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
+                              ),
+                              backgroundColor: AppColors.error,
+                            ),
+                          );
+                          return;
+                        }
+
+                        context.read<CartNotifier>().addProduct(product);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Đã thêm sản phẩm vào giỏ hàng'),
+                          SnackBar(
+                            content: Text(
+                              'Đã thêm ${product.title} vào giỏ hàng',
+                            ),
                             backgroundColor: AppColors.success,
                           ),
                         );
@@ -296,12 +330,31 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Đã đặt hàng thành công'),
-                            backgroundColor: AppColors.secondary,
-                          ),
+                        final authProvider = Provider.of<AuthProvider>(
+                          context,
+                          listen: false,
                         );
+                        final cartProvider = Provider.of<CartNotifier>(
+                          context,
+                          listen: false,
+                        );
+
+                        if (authProvider.isAuthenticated) {
+                          cartProvider.addProduct(product);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Đã đặt hàng thành công'),
+                              backgroundColor: AppColors.secondary,
+                            ),
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Vui lòng đăng nhập để đặt hàng'),
+                              backgroundColor: AppColors.error,
+                            ),
+                          );
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.secondary,

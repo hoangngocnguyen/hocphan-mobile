@@ -10,12 +10,12 @@ class AppFormatters {
       case PriceCurrency.usd:
         return formatUsd(price);
       case PriceCurrency.vnd:
-        return formatCurrency(price);
+        return formatVnd(price);
     }
   }
 
   /// Định dạng giá tiền VNĐ (ví dụ: 12900000 -> 12.900.000 ₫)
-  static String formatCurrency(num? price) {
+  static String formatVnd(num? price) {
     if (price == null) return '0 ₫';
     final formatted = price
         .toStringAsFixed(0)

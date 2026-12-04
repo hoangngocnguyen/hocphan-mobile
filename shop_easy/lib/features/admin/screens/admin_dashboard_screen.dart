@@ -15,7 +15,7 @@ class AdminDashboardScreen extends StatelessWidget {
     ),
     _MetricData(
       label: 'Doanh thu',
-      value: '₫248M',
+      value: '\$248M',
       change: '+11.8%',
       icon: Icons.attach_money_rounded,
       accent: Color(0xFF10B981),
@@ -41,8 +41,7 @@ class AdminDashboardScreen extends StatelessWidget {
       'status': 'pending',
       'orderCode': '#DH-2026-0148',
       'productName': 'Laptop Lenovo ThinkBook 14 G6 IRL 21KG00BXVN',
-      'imageUrl':
-          'https://bizweb.dktcdn.net/thumb/grande/100/329/122/products/laptop-lenovo-thinkbook-14-g6-irl-21kg00bxvn-5.jpg?v=1730690560750',
+      'imageUrl': 'https://bizweb.dktcdn.net/thumb/grande/100/329/122/products/laptop-lenovo-thinkbook-14-g6-irl-21kg00bxvn-5.jpg?v=1730690560750',
       'deliveryMessage': 'Đang chờ xác nhận',
       'quantity': 1,
       'total': 21990000.0,
@@ -52,8 +51,7 @@ class AdminDashboardScreen extends StatelessWidget {
       'status': 'shipping',
       'orderCode': '#DH-2026-0151',
       'productName': 'Áo khoác gió thể thao trượt nước cao cấp',
-      'imageUrl':
-          'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSXioZHMB2KS5qQSorYjEG6AoyXaqeaAMSHRMt4DaYtQ&s=10',
+      'imageUrl': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSXioZHMB2KS5qQSorYjEG6AoyXaqeaAMSHRMt4DaYtQ&s=10',
       'deliveryMessage': 'Nhân viên đang giao',
       'quantity': 2,
       'total': 640000.0,
@@ -63,8 +61,7 @@ class AdminDashboardScreen extends StatelessWidget {
       'status': 'completed',
       'orderCode': '#DH-2026-0162',
       'productName': 'Laptop Asus Vivobook 16 X1605VA-MB360W',
-      'imageUrl':
-          'https://cdn.tgdd.vn/Products/Images/44/309375/asus-vivobook-16-x1605va-i5-mb360w-glr-14-750x500.jpg',
+      'imageUrl': 'https://cdn.tgdd.vn/Products/Images/44/309375/asus-vivobook-16-x1605va-i5-mb360w-glr-14-750x500.jpg',
       'deliveryMessage': 'Đã giao thành công',
       'quantity': 1,
       'total': 18490000.0,
@@ -74,8 +71,7 @@ class AdminDashboardScreen extends StatelessWidget {
       'status': 'pending',
       'orderCode': '#DH-2026-0109',
       'productName': 'Laptop Lenovo IdeaPad Slim 3 15IAH8',
-      'imageUrl':
-          'https://cdn.tgdd.vn/Products/Images/44/313333/Slider/vi-vn-lenovo-ideapad-slim-3-15iah8-i5-83er00evn-slider-3.jpg',
+      'imageUrl': 'https://cdn.tgdd.vn/Products/Images/44/313333/Slider/vi-vn-lenovo-ideapad-slim-3-15iah8-i5-83er00evn-slider-3.jpg',
       'deliveryMessage': 'Đang chuẩn bị hàng',
       'quantity': 1,
       'total': 14990000.0,
@@ -101,7 +97,11 @@ class AdminDashboardScreen extends StatelessWidget {
         ),
         title: const Text(
           'Tổng quan',
-          style: TextStyle(fontWeight: FontWeight.w500, fontSize: 22, color: Colors.white),
+          style: TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 22,
+            color: Colors.white,
+          ),
         ),
       ),
       body: SafeArea(
@@ -129,7 +129,7 @@ class AdminDashboardScreen extends StatelessWidget {
                 ),
               ),
             ),
-            
+
             // 2. Khu vực Đơn hàng gần đây (tiêu đề + nút "Xem tất cả" căn phải + danh sách đơn hàng)
             SliverToBoxAdapter(
               child: Padding(
@@ -201,14 +201,14 @@ class AdminDashboardScreen extends StatelessWidget {
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stackTrace) =>
                                       Container(
-                                    width: 68,
-                                    height: 68,
-                                    color: AppColors.primaryLight,
-                                    child: const Icon(
-                                      Icons.image_not_supported_rounded,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
+                                        width: 68,
+                                        height: 68,
+                                        color: AppColors.primaryLight,
+                                        child: const Icon(
+                                          Icons.image_not_supported_rounded,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -244,9 +244,11 @@ class AdminDashboardScreen extends StatelessWidget {
                                           ),
                                           decoration: BoxDecoration(
                                             color: statusColor.withValues(
-                                                alpha: 0.12),
-                                            borderRadius:
-                                                BorderRadius.circular(10),
+                                              alpha: 0.12,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
                                           child: Text(
                                             statusText,
@@ -275,7 +277,9 @@ class AdminDashboardScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text(
-                                    AppFormatters.formatCurrency((order['total'] as num)),
+                                    AppFormatters.formatUsd(
+                                      (order['total'] as num),
+                                    ),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w800,
                                       color: AppColors.textPrimary,
@@ -356,8 +360,7 @@ class _MetricCard extends StatelessWidget {
               ),
               const Spacer(),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE7F9EF),
                   borderRadius: BorderRadius.circular(999),
