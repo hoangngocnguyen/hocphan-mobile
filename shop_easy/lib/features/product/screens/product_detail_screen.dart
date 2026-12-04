@@ -45,8 +45,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -258,81 +259,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ],
               ),
               const SizedBox(height: 18),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: scheme.outlineVariant),
-                ),
-                child: Text(
-                  product.description,
-                  style: TextStyle(color: scheme.onSurfaceVariant, height: 1.7, fontSize: 15),
-                ),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        final auth = context.read<AuthProvider>();
-                        if (!auth.isAuthenticated) {
-                          AppSnackBar.error(
-                            context,
-                            'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
-                          );
-                          return;
-                        }
-                        context.read<CartNotifier>().addProduct(
-                          product,
-                          quantity: _quantity,
-                        );
-                        AppSnackBar.success(
-                          context,
-                          'Đã thêm ${product.title} vào giỏ hàng',
-                        );
-                      },
-                      child: const Text('Thêm vào giỏ'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () {
-                        final authProvider = context.read<AuthProvider>();
-                        final cartProvider = context.read<CartNotifier>();
-                        if (authProvider.isAuthenticated) {
-                          cartProvider.addProduct(
-                            product,
-                            quantity: _quantity,
-                          );
-                          AppSnackBar.success(
-                            context,
-                            'Đã đặt hàng thành công',
-                          );
-                        } else {
-                          AppSnackBar.error(
-                            context,
-                            'Vui lòng đăng nhập để đặt hàng',
-                          );
-                        }
-                      },
-                      style: FilledButton.styleFrom(
-                        backgroundColor: scheme.secondary,
-                        foregroundColor: scheme.onSecondary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: const Text('Mua ngay'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
+              // Đưa phần chọn số lượng lên trên mô tả
               Row(
                 children: [
                   Text(
@@ -383,7 +310,102 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 18),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainer,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: scheme.outlineVariant),
+                ),
+                child: Text(
+                  product.description,
+                  style: TextStyle(color: scheme.onSurfaceVariant, height: 1.7, fontSize: 15),
+                ),
+              ),
             ],
+          ),
+        ),
+      ),
+      // Thanh nút hành động cố định ở dưới đáy màn hình
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: scheme.surface,
+          border: Border(
+            top: BorderSide(color: scheme.outlineVariant),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      final auth = context.read<AuthProvider>();
+                      if (!auth.isAuthenticated) {
+                        AppSnackBar.error(
+                          context,
+                          'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
+                        );
+                        return;
+                      }
+                      context.read<CartNotifier>().addProduct(
+                        product,
+                        quantity: _quantity,
+                      );
+                      AppSnackBar.success(
+                        context,
+                        'Đã thêm ${product.title} vào giỏ hàng',
+                      );
+                    },
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text('Thêm vào giỏ'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () {
+                      final authProvider = context.read<AuthProvider>();
+                      final cartProvider = context.read<CartNotifier>();
+                      if (authProvider.isAuthenticated) {
+                        cartProvider.addProduct(
+                          product,
+                          quantity: _quantity,
+                        );
+                        AppSnackBar.success(
+                          context,
+                          'Đã đặt hàng thành công',
+                        );
+                      } else {
+                        AppSnackBar.error(
+                          context,
+                          'Vui lòng đăng nhập để đặt hàng',
+                        );
+                      }
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: scheme.secondary,
+                      foregroundColor: scheme.onSecondary,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text('Mua ngay'),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
