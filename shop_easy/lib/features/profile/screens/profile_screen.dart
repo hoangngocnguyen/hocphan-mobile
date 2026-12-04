@@ -17,8 +17,16 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final user = context.watch<AuthProvider>().user;
+    final cart = context.watch<CartNotifier>();
     final loggedIn = user != null;
+
+    if (loggedIn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.read<CartNotifier>().loadCart(user.id);
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -28,14 +36,43 @@ class ProfileScreen extends StatelessWidget {
         ),
         actions: [
           if (loggedIn)
-            IconButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => const CartScreen()),
-                );
-              },
-              icon: const Icon(Icons.shopping_bag_outlined),
+            Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => const CartScreen()),
+                    );
+                  },
+                  icon: const Icon(Icons.shopping_bag_outlined),
+                ),
+                if (cart.itemCount > 0)
+                  Positioned(
+                    right: 4,
+                    top: 4,
+                    child: Container(
+                      constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: scheme.error,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: scheme.surface, width: 1),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        '${cart.itemCount}',
+                        style: TextStyle(
+                          color: scheme.onError,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           IconButton(
             onPressed: () {

@@ -31,7 +31,7 @@ class CartNotifier extends ChangeNotifier {
   CartNotifier({CartService? service}) : _service = service ?? CartService();
 
   Future<void> loadCart(int userId) async {
-    if (_loadedUserId == userId && _items.isNotEmpty) return;
+    if (_loadedUserId == userId) return;
 
     _isLoading = true;
     _error = null;
