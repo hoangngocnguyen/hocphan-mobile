@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shop_easy/core/constants/app_colors.dart';
 import 'package:shop_easy/features/home/screens/home_screen.dart';
 import 'package:shop_easy/features/notifications/screens/notifications_screen.dart';
 import 'package:shop_easy/features/profile/screens/profile_screen.dart';
@@ -29,6 +28,7 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final pages = [
       HomeScreen(isLoggedIn: widget.isLoggedIn),
       const NotificationsScreen(),
@@ -41,23 +41,18 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
         index: _selectedIndex,
         children: pages,
       ),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.divider)),
+          color: scheme.surfaceContainerLowest,
+          border: Border(top: BorderSide(color: scheme.outlineVariant)),
         ),
         child: SafeArea(
+          top: false,
           child: NavigationBar(
-            height: 72,
             selectedIndex: _selectedIndex,
             onDestinationSelected: (index) {
-              setState(() {
-                _selectedIndex =
-                    index; // bấm nút bên dưới thay đổi index -> chuyển trang
-              });
+              setState(() => _selectedIndex = index);
             },
-            backgroundColor: AppColors.surface,
-            indicatorColor: AppColors.primaryLight,
-            labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
             destinations: const [
               NavigationDestination(
                 icon: Icon(Icons.home_outlined),

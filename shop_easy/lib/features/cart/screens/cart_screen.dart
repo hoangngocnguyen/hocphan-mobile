@@ -85,6 +85,7 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final cart = context.watch<CartNotifier>();
     final items = cart.items;
 
@@ -96,10 +97,10 @@ class _CartScreenState extends State<CartScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline,
               size: 48,
-              color: AppColors.textSecondary,
+              color: scheme.onSurfaceVariant,
             ),
             const SizedBox(height: 12),
             Text(cart.error!, textAlign: TextAlign.center),
@@ -127,19 +128,19 @@ class _CartScreenState extends State<CartScreen> {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Sản phẩm của bạn',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: scheme.onSurface,
                         ),
                       ),
                     ),
                     Text(
                       '${cart.totalQuantity} sản phẩm',
-                      style: const TextStyle(color: AppColors.textSecondary),
+                      style: TextStyle(color: scheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -161,21 +162,14 @@ class _CartScreenState extends State<CartScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        title: const Text(
-          'Giỏ hàng',
-          style: TextStyle(fontWeight: FontWeight.w600),
-        ),
-        centerTitle: false,
-      ),
+      appBar: AppBar(title: const Text('Giỏ hàng')),
       body: body,
     );
   }
 
   Widget _buildItemCard(CartItem item, int index) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Dismissible(
       key: ValueKey('${item.id}'),
       direction: DismissDirection.endToStart,
@@ -184,28 +178,21 @@ class _CartScreenState extends State<CartScreen> {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 24),
         decoration: BoxDecoration(
-          color: AppColors.error,
+          color: scheme.errorContainer,
           borderRadius: BorderRadius.circular(18),
         ),
-        child: const Icon(
+        child: Icon(
           Icons.delete_outline_rounded,
-          color: Colors.white,
+          color: scheme.onErrorContainer,
           size: 28,
         ),
       ),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: scheme.surfaceContainer,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: AppColors.divider),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x080F172A),
-              blurRadius: 12,
-              offset: Offset(0, 4),
-            ),
-          ],
+          border: Border.all(color: scheme.outlineVariant),
         ),
         child: Row(
           children: [
@@ -221,30 +208,28 @@ class _CartScreenState extends State<CartScreen> {
                     fit: BoxFit.cover,
                     loadingBuilder: (context, child, progress) =>
                         progress == null
-                        ? child
-                        : const ColoredBox(
-                            color: AppColors.surfaceAlt,
-                            child: Center(
-                              child: SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
+                            ? child
+                            : ColoredBox(
+                                color: scheme.surfaceContainerHigh,
+                                child: const Center(
+                                  child: SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
                     errorBuilder: (context, error, stackTrace) =>
-                        const ColoredBox(
-                          color: AppColors.surfaceAlt,
-                          child: Center(
-                            child: Icon(
-                              Icons.image_not_supported_outlined,
-                              color: AppColors.muted,
-                              size: 30,
-                            ),
-                          ),
+                        ColoredBox(
+                      color: scheme.surfaceContainerHigh,
+                      child: Center(
+                        child: Icon(
+                          Icons.image_not_supported_outlined,
+                          color: scheme.onSurfaceVariant,
+                          size: 30,
                         ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -261,51 +246,42 @@ class _CartScreenState extends State<CartScreen> {
                       item.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.textPrimary,
+                        color: scheme.onSurface,
                       ),
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     AppFormatters.formatUsd(item.price),
-                    style: const TextStyle(
-                      color: AppColors.secondary,
+                    style: TextStyle(
+                      color: scheme.secondary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      _quantityButton(
-                        Icons.remove,
-                        () => _changeQuantity(index, -1),
-                      ),
+                      _quantityButton(Icons.remove, () => _changeQuantity(index, -1)),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 13),
                         child: Text(
                           '${item.quantity}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: AppColors.textPrimary,
+                            color: scheme.onSurface,
                           ),
                         ),
                       ),
-                      _quantityButton(
-                        Icons.add,
-                        () => _changeQuantity(index, 1),
-                      ),
+                      _quantityButton(Icons.add, () => _changeQuantity(index, 1)),
                       const Spacer(),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         tooltip: 'Xóa sản phẩm',
                         onPressed: () => _removeItem(index),
-                        icon: const Icon(
-                          Icons.delete_outline_rounded,
-                          color: AppColors.textSecondary,
-                        ),
+                        icon: Icon(Icons.delete_outline_rounded, color: scheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -318,22 +294,26 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _quantityButton(IconData icon, VoidCallback onPressed) => SizedBox(
-    width: 30,
-    height: 30,
-    child: IconButton(
-      padding: EdgeInsets.zero,
-      visualDensity: VisualDensity.compact,
-      onPressed: onPressed,
-      icon: Icon(icon, size: 17),
-      style: IconButton.styleFrom(
-        backgroundColor: AppColors.surfaceAlt,
-        foregroundColor: AppColors.textPrimary,
+  Widget _quantityButton(IconData icon, VoidCallback onPressed) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 30,
+      height: 30,
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        visualDensity: VisualDensity.compact,
+        onPressed: onPressed,
+        icon: Icon(icon, size: 17),
+        style: IconButton.styleFrom(
+          backgroundColor: scheme.surfaceContainerHigh,
+          foregroundColor: scheme.onSurface,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _buildShippingHint() {
+    final scheme = Theme.of(context).colorScheme;
     final remaining = (_freeShippingThreshold - _subtotal).clamp(
       0,
       _freeShippingThreshold,
@@ -341,15 +321,15 @@ class _CartScreenState extends State<CartScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.successSoft,
+        color: scheme.tertiaryContainer,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.local_shipping_outlined,
-            color: AppColors.success,
+            color: scheme.onTertiaryContainer,
             size: 20,
           ),
           const SizedBox(width: 10),
@@ -358,7 +338,10 @@ class _CartScreenState extends State<CartScreen> {
               remaining == 0
                   ? 'Bạn được miễn phí vận chuyển!'
                   : 'Mua thêm ${AppFormatters.formatUsd(remaining)} để được miễn phí vận chuyển.',
-              style: const TextStyle(color: AppColors.textPrimary, height: 1.4),
+              style: TextStyle(
+                color: scheme.onTertiaryContainer,
+                height: 1.4,
+              ),
             ),
           ),
         ],
@@ -366,130 +349,128 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _buildSummary() => Container(
-    padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-    decoration: const BoxDecoration(
-      color: AppColors.surface,
-      border: Border(top: BorderSide(color: AppColors.divider)),
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x0A0F172A),
-          blurRadius: 14,
-          offset: Offset(0, -4),
-        ),
-      ],
-    ),
-    child: SafeArea(
-      top: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _summaryRow('Tạm tính', AppFormatters.formatUsd(_subtotal)),
-          const SizedBox(height: 8),
-          _summaryRow(
-            'Phí vận chuyển',
-            _shipping == 0 ? 'Miễn phí' : AppFormatters.formatUsd(_shipping),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1),
-          ),
-          _summaryRow(
-            'Tổng cộng',
-            AppFormatters.formatUsd(_subtotal + _shipping),
-            prominent: true,
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: FilledButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.lock_outline_rounded, size: 18),
-              label: const Text(
-                'Thanh toán',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+  Widget _buildSummary() {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _summaryRow('Tạm tính', AppFormatters.formatUsd(_subtotal)),
+            const SizedBox(height: 8),
+            _summaryRow(
+              'Phí vận chuyển',
+              _shipping == 0 ? 'Miễn phí' : AppFormatters.formatUsd(_shipping),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Divider(height: 1, color: scheme.outlineVariant),
+            ),
+            _summaryRow(
+              'Tổng cộng',
+              AppFormatters.formatUsd(_subtotal + _shipping),
+              prominent: true,
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: FilledButton.icon(
+                onPressed: () {},
+                icon: const Icon(Icons.lock_outline_rounded, size: 18),
+                label: const Text(
+                  'Thanh toán',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
-  Widget _summaryRow(String label, String value, {bool prominent = false}) =>
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: prominent ? 18 : 14,
-              fontWeight: prominent ? FontWeight.w700 : FontWeight.w400,
-              color: prominent
-                  ? AppColors.textPrimary
-                  : AppColors.textSecondary,
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: prominent ? 19 : 14,
-              fontWeight: FontWeight.w700,
-              color: prominent ? AppColors.primary : AppColors.textPrimary,
-            ),
-          ),
-        ],
-      );
+  Widget _summaryRow(String label, String value, {bool prominent = false}) {
+    final scheme = Theme.of(context).colorScheme;
 
-  Widget _buildEmptyCart() => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 104,
-            height: 104,
-            decoration: const BoxDecoration(
-              color: AppColors.primaryLight,
-              shape: BoxShape.circle,
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: prominent ? 18 : 14,
+            fontWeight: prominent ? FontWeight.w700 : FontWeight.w400,
+            color: prominent ? scheme.onSurface : scheme.onSurfaceVariant,
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: prominent ? 19 : 14,
+            fontWeight: FontWeight.w700,
+            color: prominent ? scheme.secondary : scheme.onSurface,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyCart() {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 104,
+              height: 104,
+              decoration: BoxDecoration(
+                color: scheme.primaryContainer,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.shopping_bag_outlined,
+                size: 48,
+                color: scheme.onPrimaryContainer,
+              ),
             ),
-            child: const Icon(
-              Icons.shopping_bag_outlined,
-              size: 48,
-              color: AppColors.primary,
+            const SizedBox(height: 22),
+            Text(
+              'Giỏ hàng đang trống',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: scheme.onSurface,
+              ),
             ),
-          ),
-          const SizedBox(height: 22),
-          const Text(
-            'Giỏ hàng đang trống',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+            const SizedBox(height: 8),
+            Text(
+              'Hãy khám phá và chọn những sản phẩm bạn yêu thích nhé.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
+                height: 1.5,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Hãy khám phá và chọn những sản phẩm bạn yêu thích nhé.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textSecondary, height: 1.5),
-          ),
-          const SizedBox(height: 22),
-          FilledButton(
-            onPressed: () => Navigator.maybePop(context),
-            child: const Text('Tiếp tục mua sắm'),
-          ),
-        ],
+            const SizedBox(height: 22),
+            FilledButton(
+              onPressed: () => Navigator.maybePop(context),
+              child: const Text('Tiếp tục mua sắm'),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

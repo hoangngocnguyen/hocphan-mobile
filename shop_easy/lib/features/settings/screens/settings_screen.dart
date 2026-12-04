@@ -30,25 +30,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (BuildContext context) {
+        final scheme = Theme.of(context).colorScheme;
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   child: Text(
                     title,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: scheme.onSurface),
                   ),
                 ),
-                const Divider(),
+                Divider(color: scheme.outlineVariant),
                 ...options.map((option) {
                   final isSelected = option == currentValue;
                   return ListTile(
@@ -56,12 +53,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       option,
                       style: TextStyle(
                         fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        color: isSelected ? AppColors.primary : Theme.of(context).colorScheme.onSurface,
+                        color: isSelected ? scheme.primary : scheme.onSurface,
                       ),
                     ),
-                    trailing: isSelected
-                        ? const Icon(Icons.check, color: AppColors.primary)
-                        : null,
+                    trailing: isSelected ? Icon(Icons.check, color: scheme.primary) : null,
                     onTap: () {
                       onSelected(option);
                       Navigator.pop(context);
@@ -92,40 +87,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
     showDialog(
       context: context,
       builder: (BuildContext context) {
+        final scheme = Theme.of(context).colorScheme;
         return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: const Text('Xác nhận đăng xuất'),
-          content: const Text('Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?'),
+          backgroundColor: scheme.surfaceContainerHigh,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text('Xác nhận đăng xuất', style: TextStyle(color: scheme.onSurface)),
+          content: Text('Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?', style: TextStyle(color: scheme.onSurfaceVariant)),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context, false);
-              },
-              child: const Text('Hủy', style: TextStyle(color: Colors.grey)),
+              onPressed: () => Navigator.pop(context, false),
+              child: Text('Hủy', style: TextStyle(color: scheme.onSurfaceVariant)),
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
+            FilledButton(
               onPressed: () {
                 Navigator.pop(context, true);
                 Navigator.pushAndRemoveUntil(
                   context,
-                  MaterialPageRoute(
-                    builder: (context) => const MainLayoutScreen(
-                      initialIndex: 0,
-                      isLoggedIn: false,
-                    ),
-                  ),
+                  MaterialPageRoute(builder: (_) => const MainLayoutScreen(initialIndex: 0, isLoggedIn: false)),
                   (route) => false,
                 );
               },
+              style: FilledButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError),
               child: const Text('Đăng xuất'),
             ),
           ],
@@ -136,179 +119,119 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final themeController = context.watch<ThemeController>();
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        elevation: 0,
         automaticallyImplyLeading: false,
         title: const Text(
           'Cài đặt',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 20),
+          style: TextStyle(fontWeight: FontWeight.w500, fontSize: 20),
         ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 12.0, bottom: 8.0),
+            padding: const EdgeInsets.only(left: 12, bottom: 8),
             child: Text(
               'TÀI KHOẢN',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface.withAlpha(180),
-                letterSpacing: 0.8,
-              ),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: scheme.onSurfaceVariant, letterSpacing: 0.8),
             ),
           ),
           Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
+              color: scheme.surfaceContainer,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Theme.of(context).dividerColor),
+              border: Border.all(color: scheme.outlineVariant),
             ),
             child: Column(
               children: [
                 SwitchListTile(
-                  title: Text('Nhận thông báo', style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface)),
-                  subtitle: Text('Nhận thông báo về đơn hàng và khuyến mãi', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withAlpha(180))),
+                  title: Text('Nhận thông báo', style: TextStyle(fontSize: 15, color: scheme.onSurface)),
+                  subtitle: Text('Nhận thông báo về đơn hàng và khuyến mãi', style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
                   value: _isNotificationsEnabled,
-                  activeThumbColor: AppColors.primary,
-                  activeTrackColor: AppColors.primaryLight,
-                  onChanged: (bool value) {
-                    setState(() {
-                      _isNotificationsEnabled = value;
-                    });
-                  },
+                  onChanged: (value) => setState(() => _isNotificationsEnabled = value),
                 ),
-                Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: Colors.grey.shade200),
+                Divider(height: 1, indent: 16, endIndent: 16, color: scheme.outlineVariant),
                 SwitchListTile(
-                  title: Text('Chế độ tối', style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface)),
-                  subtitle: Text('Giao diện tối giúp dịu mắt khi dùng ban đêm', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withAlpha(180))),
+                  title: Text('Chế độ tối', style: TextStyle(fontSize: 15, color: scheme.onSurface)),
+                  subtitle: Text('Giao diện tối giúp dịu mắt khi dùng ban đêm', style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
                   value: themeController.isDarkMode,
-                  activeThumbColor: AppColors.primary,
-                  activeTrackColor: AppColors.primaryLight,
-                  onChanged: (bool value) {
-                    themeController.setDarkMode(value);
-                  },
+                  onChanged: themeController.setDarkMode,
                 ),
-                Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: Colors.grey.shade200),
+                Divider(height: 1, indent: 16, endIndent: 16, color: scheme.outlineVariant),
                 SwitchListTile(
-                  title: Text('Nhớ đăng nhập', style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface)),
-                  subtitle: Text('Giữ phiên đăng nhập của bạn trên thiết bị này', style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withAlpha(180))),
+                  title: Text('Nhớ đăng nhập', style: TextStyle(fontSize: 15, color: scheme.onSurface)),
+                  subtitle: Text('Giữ phiên đăng nhập của bạn trên thiết bị này', style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
                   value: _isRememberLoginEnabled,
-                  activeThumbColor: AppColors.primary,
-                  activeTrackColor: AppColors.primaryLight,
-                  onChanged: (bool value) {
-                    setState(() {
-                      _isRememberLoginEnabled = value;
-                    });
-                  },
+                  onChanged: (value) => setState(() => _isRememberLoginEnabled = value),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 24),
-
           Padding(
-            padding: const EdgeInsets.only(left: 12.0, bottom: 8.0),
+            padding: const EdgeInsets.only(left: 12, bottom: 8),
             child: Text(
               'ỨNG DỤNG',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Theme.of(context).colorScheme.onSurface.withAlpha(180),
-                letterSpacing: 0.8,
-              ),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: scheme.onSurfaceVariant, letterSpacing: 0.8),
             ),
           ),
           Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.surface,
+              color: scheme.surfaceContainer,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Theme.of(context).dividerColor),
+              border: Border.all(color: scheme.outlineVariant),
             ),
             child: Column(
               children: [
                 ListTile(
-                  title: Text('Ngôn ngữ', style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface)),
+                  title: Text('Ngôn ngữ', style: TextStyle(fontSize: 15, color: scheme.onSurface)),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_selectedLanguage, style: const TextStyle(color: Colors.grey, fontSize: 14)),
+                      Text(_selectedLanguage, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14)),
                       const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right, color: Colors.grey),
+                      Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
                     ],
                   ),
-                  onTap: () {
-                    _showSelectionBottomSheet(
-                      title: 'Chọn ngôn ngữ',
-                      options: ['Tiếng Việt', 'English', '日本語'],
-                      currentValue: _selectedLanguage,
-                      onSelected: (value) {
-                        setState(() {
-                          _selectedLanguage = value;
-                        });
-                      },
-                    );
-                  },
+                  onTap: () => _showSelectionBottomSheet(title: 'Chọn ngôn ngữ', options: const ['Tiếng Việt', 'English', '日本語'], currentValue: _selectedLanguage, onSelected: (value) => setState(() => _selectedLanguage = value)),
                 ),
-                Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: Colors.grey.shade200),
+                Divider(height: 1, indent: 16, endIndent: 16, color: scheme.outlineVariant),
                 ListTile(
-                  title: Text('Cỡ chữ', style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface)),
+                  title: Text('Cỡ chữ', style: TextStyle(fontSize: 15, color: scheme.onSurface)),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_selectedFontSize, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withAlpha(180), fontSize: 14)),
+                      Text(_selectedFontSize, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 14)),
                       const SizedBox(width: 4),
-                      const Icon(Icons.chevron_right, color: Colors.grey),
+                      Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
                     ],
                   ),
-                  onTap: () {
-                    _showSelectionBottomSheet(
-                      title: 'Chọn cỡ chữ',
-                      options: ['Nhỏ', 'Vừa', 'Lớn'],
-                      currentValue: _selectedFontSize,
-                      onSelected: (value) {
-                        setState(() {
-                          _selectedFontSize = value;
-                        });
-                      },
-                    );
-                  },
+                  onTap: () => _showSelectionBottomSheet(title: 'Chọn cỡ chữ', options: const ['Nhỏ', 'Vừa', 'Lớn'], currentValue: _selectedFontSize, onSelected: (value) => setState(() => _selectedFontSize = value)),
                 ),
-                Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: Colors.grey.shade200),
+                Divider(height: 1, indent: 16, endIndent: 16, color: scheme.outlineVariant),
                 ListTile(
-                  title: Text('Về ứng dụng', style: TextStyle(fontSize: 15, color: Theme.of(context).colorScheme.onSurface)),
-                  trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                  title: Text('Về ứng dụng', style: TextStyle(fontSize: 15, color: scheme.onSurface)),
+                  trailing: Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
                   onTap: _showAboutDialog,
                 ),
               ],
             ),
           ),
           const SizedBox(height: 32),
-
           OutlinedButton(
             onPressed: _showLogoutDialog,
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: AppColors.primary, width: 1.5),
+              side: BorderSide(color: scheme.error, width: 1.5),
               padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              backgroundColor: Theme.of(context).colorScheme.surface,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              foregroundColor: scheme.error,
+              backgroundColor: scheme.surfaceContainer,
             ),
-            child: const Text(
-              'Đăng xuất',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            child: const Text('Đăng xuất', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           ),
         ],
       ),

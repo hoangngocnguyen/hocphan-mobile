@@ -37,34 +37,33 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final maxWidth = MediaQuery.of(context).size.width * 0.75;
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0.5,
         leading: IconButton(
-          onPressed: () => Navigator.pop(context), 
-          icon: const Icon(Icons.arrow_back, color: Colors.black87,),
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back),
         ),
         title: Row(
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 18,
-              backgroundColor: Colors.grey,
-              child: Icon(Icons.person, color: Colors.white),
+              backgroundColor: scheme.primaryContainer,
+              child: Icon(Icons.person, color: scheme.onPrimaryContainer),
             ),
             const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 Text(
                   'Hỗ trợ ShopEasy',
-                  style: TextStyle(color: Colors.black87, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: scheme.onSurface, fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Text(
                   'Đang hoạt động',
-                  style: TextStyle(color: Colors.green, fontSize: 12),
+                  style: TextStyle(color: scheme.tertiary, fontSize: 12),
                 ),
               ],
             ),
@@ -92,13 +91,17 @@ class _ChatScreenState extends State<ChatScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
-                          color: message.isMe ? AppColors.primary : Colors.grey[200],
+                          color: message.isMe
+                              ? scheme.primaryContainer
+                              : scheme.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text(
                           message.text,
                           style: TextStyle(
-                            color: message.isMe ? Colors.white : Colors.black87,
+                            color: message.isMe
+                                ? scheme.onPrimaryContainer
+                                : scheme.onSurface,
                             fontSize: 15,
                           ),
                         ),
@@ -112,8 +115,8 @@ class _ChatScreenState extends State<ChatScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border(top: BorderSide(color: AppColors.divider)),
+              color: scheme.surfaceContainer,
+              border: Border(top: BorderSide(color: scheme.outlineVariant)),
             ),
             child: SafeArea(
               child: Row(
@@ -123,9 +126,9 @@ class _ChatScreenState extends State<ChatScreen> {
                       controller: _controller,
                       decoration: InputDecoration(
                         hintText: 'Nhập tin nhắn...',
-                        hintStyle: TextStyle(color: Colors.grey[400]),
+                        hintStyle: TextStyle(color: scheme.onSurfaceVariant),
                         filled: true,
-                        fillColor: Colors.grey[100],
+                        fillColor: scheme.surfaceContainerHigh,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
@@ -136,9 +139,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   const SizedBox(width: 8),
                   CircleAvatar(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: scheme.primary,
                     child: IconButton(
-                      icon: const Icon(Icons.send, color: Colors.white, size: 18),
+                      icon: Icon(Icons.send, color: scheme.onPrimary, size: 18),
                       onPressed: _sendMessage,
                     ),
                   ),

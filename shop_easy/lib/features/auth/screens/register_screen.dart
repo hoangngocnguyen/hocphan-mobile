@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shop_easy/core/constants/app_colors.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -49,26 +48,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      // Thanh tiêu đề có nút quay lại và tiêu đề "Tạo tài khoản"
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        elevation: 0,
         leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_ios_new,
-            color: Colors.white,
-            size: 20,
-          ),
+          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Tạo tài khoản',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w400,
-            fontSize: 20,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w400, fontSize: 20),
         ),
       ),
       body: SafeArea(
@@ -212,7 +199,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         const Expanded(
                           child: Text(
                             'Tôi đồng ý với các điều khoản và dịch vụ',
-                            style: TextStyle(fontSize: 13, color: Colors.black87),
+                            style: TextStyle(fontSize: 13),
                           ),
                         ),
                       ],
@@ -220,18 +207,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 16),
               
                     // 6. Nút Đăng ký (bị vô hiệu hóa nếu chưa tích điều khoản)
-                    ElevatedButton(
+                    FilledButton(
                       onPressed: _isAgreed ? _submitForm : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: Colors.grey.shade300,
-                        disabledForegroundColor: Colors.grey.shade500,
+                      style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        elevation: 2,
                       ),
                       child: const Text(
                         'Đăng ký',
@@ -247,18 +229,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
+                        Text(
                           'Đã có tài khoản? ',
-                          style: TextStyle(color: Colors.grey),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                         GestureDetector(
-                          onTap: () {
-                            Navigator.pop(context); // Trở về màn hình đăng nhập
-                          },
-                          child: const Text(
+                          onTap: () => Navigator.pop(context),
+                          child: Text(
                             'Đăng nhập',
                             style: TextStyle(
-                              color: Colors.blue,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

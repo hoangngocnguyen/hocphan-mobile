@@ -160,12 +160,10 @@ class _OrderScreenState extends State<OrderScreen>
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FB),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () => Navigator.pop(context),
@@ -177,30 +175,32 @@ class _OrderScreenState extends State<OrderScreen>
       ),
       body: Column(
         children: [
-          // 1. Thanh Status Bar
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.0),
-            color: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: scheme.surface,
+              border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+            ),
             child: TabBar(
               controller: _tabController,
-              labelColor: Colors.blue, // Màu chữ của tab đang chọn
-              unselectedLabelColor: Colors.grey, // Màu chữ của tab chưa chọn
-              indicatorColor: Colors.blue, // Màu của gạch chân xanh
-              indicatorWeight: 3.0, // Độ dày của gạch chân
-              indicatorSize:
-                  TabBarIndicatorSize.tab, // Độ rộng gạch chân theo tab
+              labelColor: scheme.primary,
+              unselectedLabelColor: scheme.onSurfaceVariant,
+              indicatorColor: scheme.primary,
+              indicatorWeight: 3,
+              indicatorSize: TabBarIndicatorSize.tab,
               tabs: _tabs.map((tab) => Tab(text: tab.label)).toList(),
             ),
           ),
-
-          // 2. Danh sách Order kết hợp AutomaticKeepAliveClientMixin qua _OrderTabPage
           Expanded(
             child: TabBarView(
               controller: _tabController,
               children: _tabs.map((tab) {
                 final items = _ordersByStatus(tab.status);
-                
-                return _OrderTabPage(items: items, tabLabel: tab.label);
+                return _OrderTabPage(
+                  items: items,
+                  tabLabel: tab.label,
+                  tabStatus: tab.status,
+                );
               }).toList(),
             ),
           ),
@@ -210,12 +210,16 @@ class _OrderScreenState extends State<OrderScreen>
   }
 }
 
-// Widget con giúp giữ nguyên vị trí cuộn cho từng tab
 class _OrderTabPage extends StatefulWidget {
   final List items;
   final String tabLabel;
+  final String tabStatus;
 
-  const _OrderTabPage({required this.items, required this.tabLabel});
+  const _OrderTabPage({
+    required this.items,
+    required this.tabLabel,
+    required this.tabStatus,
+  });
 
   @override
   State<_OrderTabPage> createState() => _OrderTabPageState();
@@ -224,11 +228,11 @@ class _OrderTabPage extends StatefulWidget {
 class _OrderTabPageState extends State<_OrderTabPage>
     with AutomaticKeepAliveClientMixin {
   @override
-  bool get wantKeepAlive => true; // Giữ trạng thái, không bị reset vị trí cuộn khi đổi tab
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
-    super.build(context); // Bắt buộc gọi super.build(context)
+    super.build(context);
 
     if (widget.items.isEmpty) {
       return _EmptyOrderState(tabLabel: widget.tabLabel);
@@ -243,10 +247,10 @@ class _OrderTabPageState extends State<_OrderTabPage>
               productName: order['productName'],
               imageUrl: order['imageUrl'],
               status: widget.tabLabel,
+              statusKey: widget.tabStatus,
               deliveryMessage: order['deliveryMessage'],
               quantity: order['quantity'],
               total: order['total'],
-              accentColor: order['accentColor'],
             ),
           )
           .toList(),
@@ -261,6 +265,8 @@ class _EmptyOrderState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -271,30 +277,30 @@ class _EmptyOrderState extends StatelessWidget {
               width: 140,
               height: 140,
               decoration: BoxDecoration(
-                color: AppColors.primaryLight,
+                color: scheme.primaryContainer,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.inbox_outlined,
                 size: 62,
-                color: AppColors.primary,
+                color: scheme.onPrimaryContainer,
               ),
             ),
             const SizedBox(height: 18),
-            const Text(
+            Text(
               'Chưa có đơn hàng',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 fontSize: 20,
-                color: AppColors.textPrimary,
+                color: scheme.onSurface,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Bạn chưa có đơn hàng nào ở tab "$tabLabel".',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
+              style: TextStyle(
+                color: scheme.onSurfaceVariant,
                 fontSize: 14,
               ),
             ),

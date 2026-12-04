@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shop_easy/core/constants/app_colors.dart';
 
 class QuickStat extends StatelessWidget {
   final String label;
@@ -13,21 +12,23 @@ class QuickStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Column(
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: 18,
-            color: AppColors.textPrimary,
+            color: scheme.onSurface,
           ),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(
-            color: AppColors.textSecondary,
+          style: TextStyle(
+            color: scheme.onSurfaceVariant,
             fontSize: 12,
           ),
         ),

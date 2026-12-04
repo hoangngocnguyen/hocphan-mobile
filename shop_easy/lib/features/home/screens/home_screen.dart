@@ -12,8 +12,6 @@ import 'package:shop_easy/features/product/screens/product_detail_screen.dart';
 import 'package:shop_easy/features/product/widgets/product_cart.dart';
 import 'package:shop_easy/features/weather/screens/weather_screen.dart';
 
-import '../../../core/constants/app_colors.dart';
-
 class HomeScreen extends StatefulWidget {
   final bool isLoggedIn;
 
@@ -75,6 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final productProvider = context.watch<ProductProvider>();
     final authProvider = context.watch<AuthProvider>();
     final cartNotifier = context.watch<CartNotifier>();
@@ -83,8 +82,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('ShopEasy - Trang chủ'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
         actions: isAuthenticated
             ? [
                 Stack(
@@ -94,14 +91,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       onPressed: () {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(
-                            builder: (context) => const CartScreen(),
-                          ),
+                          MaterialPageRoute(builder: (_) => const CartScreen()),
                         );
                       },
                       icon: const Icon(
                         Icons.shopping_bag_outlined,
-                        color: Colors.white,
                         size: 28,
                       ),
                     ),
@@ -111,18 +105,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Container(
                         width: 18,
                         height: 18,
-                        decoration: const BoxDecoration(
-                          color: AppColors.secondary,
+                        decoration: BoxDecoration(
+                          color: scheme.error,
                           shape: BoxShape.circle,
                         ),
-                        child: Center(
-                          child: Text(
-                            '${cartNotifier.itemCount}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          '${cartNotifier.itemCount}',
+                          style: TextStyle(
+                            color: scheme.onError,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
@@ -134,32 +127,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const WeatherScreen(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const WeatherScreen()),
                     );
                   },
-                  icon: const Icon(
-                    Icons.wb_sunny_outlined,
-                    color: Colors.white,
-                    size: 26,
-                  ),
+                  icon: const Icon(Icons.wb_sunny_outlined, size: 26),
                 ),
                 const SizedBox(width: 8),
                 IconButton(
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const ChatScreen(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const ChatScreen()),
                     );
                   },
-                  icon: const Icon(
-                    Icons.chat_bubble_outline_rounded,
-                    color: Colors.white,
-                    size: 26,
-                  ),
+                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 26),
                 ),
               ]
             : [
@@ -167,42 +148,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(
-                        builder: (context) => const LoginScreen(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
                     );
                   },
-                  label: const Text(
-                    'Đăng nhập',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  icon: const Icon(Icons.login_rounded, color: Colors.white),
+                  label: const Text('Đăng nhập'),
+                  icon: const Icon(Icons.login_rounded),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                    horizontal: 8,
-                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                   child: OutlinedButton(
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (context) => const RegisterScreen(),
-                        ),
+                        MaterialPageRoute(builder: (_) => const RegisterScreen()),
                       );
                     },
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.white, width: 1.5),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                    ),
                     child: const Text(
                       'Đăng ký',
                       style: TextStyle(fontWeight: FontWeight.bold),
@@ -214,10 +174,9 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Thanh tìm kiếm
           Container(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            color: AppColors.surface,
+            color: scheme.surface,
             child: TextField(
               controller: _searchController,
               textInputAction: TextInputAction.search,
@@ -226,10 +185,6 @@ class _HomeScreenState extends State<HomeScreen> {
               },
               decoration: InputDecoration(
                 hintText: 'Tìm sản phẩm...',
-                prefixIcon: const Icon(
-                  Icons.search,
-                  color: AppColors.textSecondary,
-                ),
                 suffixIcon: _searchController.text.isEmpty
                     ? null
                     : IconButton(
@@ -240,21 +195,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         icon: const Icon(Icons.close_rounded),
                       ),
-                filled: true,
-                fillColor: AppColors.surfaceAlt,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(30),
-                  borderSide: BorderSide.none,
-                ),
               ),
               onChanged: (_) => setState(() {}),
             ),
           ),
           _buildCategoryChips(productProvider),
           const SizedBox(height: 8),
-
-          // Nội dung chính
           Expanded(
             child: _buildBody(productProvider, productProvider.products),
           ),
@@ -264,12 +210,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildCategoryChips(ProductProvider provider) {
+    final scheme = Theme.of(context).colorScheme;
     final isAllSelected =
         provider.selectedCategory == null && provider.searchKeyword.isEmpty;
 
     return Container(
       width: double.infinity,
-      color: AppColors.surface,
+      color: scheme.surface,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -303,6 +250,8 @@ class _HomeScreenState extends State<HomeScreen> {
     required bool selected,
     required VoidCallback onTap,
   }) {
+    final scheme = Theme.of(context).colorScheme;
+
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(18),
@@ -310,16 +259,18 @@ class _HomeScreenState extends State<HomeScreen> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.surfaceAlt,
+          color: selected
+              ? scheme.primaryContainer
+              : scheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.divider,
+            color: selected ? scheme.primaryContainer : scheme.outlineVariant,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : AppColors.textPrimary,
+            color: selected ? scheme.onPrimaryContainer : scheme.onSurface,
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),
@@ -329,6 +280,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildBody(ProductProvider provider, List<Product> products) {
+    final scheme = Theme.of(context).colorScheme;
+
     if (provider.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -338,15 +291,15 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline,
               size: 48,
-              color: AppColors.textSecondary,
+              color: scheme.onSurfaceVariant,
             ),
             const SizedBox(height: 12),
             Text(
               provider.error!,
-              style: const TextStyle(color: AppColors.textSecondary),
+              style: TextStyle(color: scheme.onSurfaceVariant),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -360,10 +313,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     if (products.isEmpty) {
-      return const Center(
+      return Center(
         child: Text(
           'Không tìm thấy sản phẩm phù hợp',
-          style: TextStyle(color: AppColors.textSecondary),
+          style: TextStyle(color: scheme.onSurfaceVariant),
         ),
       );
     }
@@ -397,11 +350,11 @@ class _HomeScreenState extends State<HomeScreen> {
               final auth = context.read<AuthProvider>();
               if (!auth.isAuthenticated) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
+                  SnackBar(
+                    content: const Text(
                       'Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng',
                     ),
-                    backgroundColor: AppColors.error,
+                    backgroundColor: scheme.errorContainer,
                   ),
                 );
                 return;
@@ -411,15 +364,15 @@ class _HomeScreenState extends State<HomeScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text('Đã thêm ${product.title} vào giỏ hàng'),
-                  backgroundColor: AppColors.success,
+                  backgroundColor: scheme.tertiaryContainer,
                 ),
               );
             },
             onFavoritePressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Đã lưu sản phẩm yêu thích'),
-                  backgroundColor: AppColors.primary,
+                SnackBar(
+                  content: const Text('Đã lưu sản phẩm yêu thích'),
+                  backgroundColor: scheme.primaryContainer,
                 ),
               );
             },

@@ -81,27 +81,19 @@ class AdminDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final crossAxisCount = width >= 720 ? 4 : 2;
+    final scheme = Theme.of(context).colorScheme;
+    final isWide = MediaQuery.of(context).size.width >= 720;
+    final crossAxisCount = isWide ? 4 : 2;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FB),
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.textPrimary,
-        elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () => Navigator.pop(context),
-          color: Colors.white,
         ),
         title: const Text(
           'Tổng quan',
-          style: TextStyle(
-            fontWeight: FontWeight.w500,
-            fontSize: 22,
-            color: Colors.white,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w500, fontSize: 22),
         ),
       ),
       body: SafeArea(
@@ -136,9 +128,9 @@ class AdminDashboardScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: scheme.surfaceContainer,
                     borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: const Color(0xFFE6EDF5)),
+                    border: Border.all(color: scheme.outlineVariant),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -166,11 +158,11 @@ class AdminDashboardScreen extends StatelessWidget {
                       ),
                       ..._recentOrders.map((order) {
                         final status = order['status'] as String;
-                        final statusColor = switch (status) {
-                          'pending' => const Color(0xFFF59E0B),
-                          'shipping' => const Color(0xFF2563EB),
-                          'completed' => const Color(0xFF10B981),
-                          _ => AppColors.primary,
+                        final (statusBackground, statusForeground) = switch (status) {
+                          'pending' => (scheme.secondaryContainer, scheme.onSecondaryContainer),
+                          'shipping' => (scheme.primaryContainer, scheme.onPrimaryContainer),
+                          'completed' => (scheme.tertiaryContainer, scheme.onTertiaryContainer),
+                          _ => (scheme.surfaceContainerHighest, scheme.onSurface),
                         };
                         final statusText = switch (status) {
                           'pending' => 'Chờ xử lý',
@@ -185,9 +177,9 @@ class AdminDashboardScreen extends StatelessWidget {
                           ),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF8FAFC),
+                            color: scheme.surfaceContainerHigh,
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFFE8EEF5)),
+                            border: Border.all(color: scheme.outlineVariant),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
@@ -218,9 +210,9 @@ class AdminDashboardScreen extends StatelessWidget {
                                   children: [
                                     Text(
                                       order['orderCode'] as String,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontWeight: FontWeight.w700,
-                                        color: AppColors.textPrimary,
+                                        color: scheme.onSurface,
                                         fontSize: 14,
                                       ),
                                     ),
@@ -229,9 +221,9 @@ class AdminDashboardScreen extends StatelessWidget {
                                       order['productName'] as String,
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 13,
-                                        color: AppColors.textSecondary,
+                                        color: scheme.onSurfaceVariant,
                                       ),
                                     ),
                                     const SizedBox(height: 6),
@@ -243,17 +235,13 @@ class AdminDashboardScreen extends StatelessWidget {
                                             vertical: 4,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: statusColor.withValues(
-                                              alpha: 0.12,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
+                                            color: statusBackground,
+                                            borderRadius: BorderRadius.circular(10),
                                           ),
                                           child: Text(
                                             statusText,
                                             style: TextStyle(
-                                              color: statusColor,
+                                              color: statusForeground,
                                               fontSize: 11,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -280,9 +268,9 @@ class AdminDashboardScreen extends StatelessWidget {
                                     AppFormatters.formatUsd(
                                       (order['total'] as num),
                                     ),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.textPrimary,
+                                      color: scheme.onSurface,
                                       fontSize: 15,
                                     ),
                                   ),
@@ -291,7 +279,7 @@ class AdminDashboardScreen extends StatelessWidget {
                                     order['deliveryMessage'] as String,
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: statusColor,
+                                      color: statusForeground,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -337,12 +325,14 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: scheme.surfaceContainer,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE4EAF3)),
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -362,13 +352,13 @@ class _MetricCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE7F9EF),
+                  color: scheme.tertiaryContainer,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(
                   metric.change,
-                  style: const TextStyle(
-                    color: Color(0xFF16A34A),
+                  style: TextStyle(
+                    color: scheme.onTertiaryContainer,
                     fontWeight: FontWeight.w700,
                     fontSize: 11,
                   ),
@@ -379,18 +369,18 @@ class _MetricCard extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             metric.value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: scheme.onSurface,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             metric.label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
-              color: AppColors.textSecondary,
+              color: scheme.onSurfaceVariant,
               fontWeight: FontWeight.w600,
             ),
           ),

@@ -22,3 +22,57 @@ class AppColors {
   static const Color accentSoft = Color(0xFFD1FAE5);
   AppColors._(); // Constructor private, ngăn tạo instance
 }
+
+@immutable
+class AppSemanticColors extends ThemeExtension<AppSemanticColors> {
+  const AppSemanticColors({
+    required this.imageFrame,
+    required this.productPlaceholder,
+    required this.controlSurface,
+    required this.controlBorder,
+  });
+
+  final Color imageFrame;
+  final Color productPlaceholder;
+  final Color controlSurface;
+  final Color controlBorder;
+
+  const AppSemanticColors.light()
+      : imageFrame = const Color(0xFFF1F5F9),
+        productPlaceholder = const Color(0xFFE8EDF4),
+        controlSurface = const Color(0xFFF1F5F9),
+        controlBorder = const Color(0xFFE2E8F0);
+
+  const AppSemanticColors.dark()
+      : imageFrame = const Color(0xFF252932),
+        productPlaceholder = const Color(0xFF303540),
+        controlSurface = const Color(0xFF242832),
+        controlBorder = const Color(0xFF454B57);
+
+  @override
+  AppSemanticColors copyWith({
+    Color? imageFrame,
+    Color? productPlaceholder,
+    Color? controlSurface,
+    Color? controlBorder,
+  }) {
+    return AppSemanticColors(
+      imageFrame: imageFrame ?? this.imageFrame,
+      productPlaceholder: productPlaceholder ?? this.productPlaceholder,
+      controlSurface: controlSurface ?? this.controlSurface,
+      controlBorder: controlBorder ?? this.controlBorder,
+    );
+  }
+
+  @override
+  AppSemanticColors lerp(ThemeExtension<AppSemanticColors>? other, double t) {
+    if (other is! AppSemanticColors) return this;
+    return AppSemanticColors(
+      imageFrame: Color.lerp(imageFrame, other.imageFrame, t)!,
+      productPlaceholder:
+          Color.lerp(productPlaceholder, other.productPlaceholder, t)!,
+      controlSurface: Color.lerp(controlSurface, other.controlSurface, t)!,
+      controlBorder: Color.lerp(controlBorder, other.controlBorder, t)!,
+    );
+  }
+}

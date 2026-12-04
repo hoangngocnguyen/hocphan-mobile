@@ -21,12 +21,7 @@ class ProfileScreen extends StatelessWidget {
     final loggedIn = user != null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FB),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: false,
-        foregroundColor: AppColors.textPrimary,
         title: const Text(
           'Hồ sơ cá nhân',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24),
@@ -295,6 +290,8 @@ class ProfileScreen extends StatelessWidget {
     required Map<String, String> rows,
     Map<String, Widget>? trailingWidgets,
   }) {
+    final scheme = Theme.of(context).colorScheme;
+
     return SafeArea(
       top: false,
       child: Padding(
@@ -308,7 +305,7 @@ class ProfileScreen extends StatelessWidget {
                 width: 44,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.divider,
+                  color: scheme.outlineVariant,
                   borderRadius: BorderRadius.circular(999),
                 ),
               ),
@@ -320,7 +317,7 @@ class ProfileScreen extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.12),
+                    color: accent.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(icon, color: accent),
@@ -329,10 +326,10 @@ class ProfileScreen extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: scheme.onSurface,
                     ),
                   ),
                 ),
@@ -349,8 +346,8 @@ class ProfileScreen extends StatelessWidget {
                       width: 112,
                       child: Text(
                         entry.key,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
+                        style: TextStyle(
+                          color: scheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -358,8 +355,8 @@ class ProfileScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         entry.value,
-                        style: const TextStyle(
-                          color: AppColors.textPrimary,
+                        style: TextStyle(
+                          color: scheme.onSurface,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

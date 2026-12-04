@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shop_easy/core/constants/app_colors.dart';
 
 import 'quick_stat.dart';
 
@@ -21,32 +20,23 @@ class ProfileHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       decoration: BoxDecoration(
-        color: const Color(0xFFDDE6F1),
+        color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: const Color(0xFFD6E0EC)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(
         children: [
           const SizedBox(height: 8),
           CircleAvatar(
             radius: 54,
-            backgroundColor: Colors.white,
+            backgroundColor: scheme.primaryContainer,
             child: !isLoggedIn
-                ? const Icon(
-                    Icons.person_outline_rounded,
-                    size: 58,
-                    color: AppColors.primary,
-                  )
+                ? Icon(Icons.person_outline_rounded, size: 58, color: scheme.onPrimaryContainer)
                 : ClipOval(
                     child: avatarUrl.isNotEmpty
                         ? Image.network(
@@ -54,39 +44,27 @@ class ProfileHeaderCard extends StatelessWidget {
                             width: 106,
                             height: 106,
                             fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(
-                                Icons.person_rounded,
-                                size: 52,
-                                color: AppColors.primary,
-                              );
-                            },
+                            errorBuilder: (context, error, stackTrace) =>
+                                Icon(Icons.person_rounded, size: 52, color: scheme.onPrimaryContainer),
                           )
-                        : const Icon(
-                            Icons.person_rounded,
-                            size: 52,
-                            color: AppColors.primary,
-                          ),
+                        : Icon(Icons.person_rounded, size: 52, color: scheme.onPrimaryContainer),
                   ),
           ),
           const SizedBox(height: 16),
           Text(
             isLoggedIn ? userName : 'Khách hàng',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
+              color: scheme.onSurface,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             isLoggedIn ? email : 'Vui lòng đăng nhập để trải nghiệm đầy đủ',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 15,
-            ),
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 15),
           ),
           if (isLoggedIn) ...[
             const SizedBox(height: 18),
@@ -103,20 +81,13 @@ class ProfileHeaderCard extends StatelessWidget {
           if (!isLoggedIn)
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: FilledButton(
                 onPressed: onLogin,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: const Text(
-                  'Đăng nhập',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                ),
+                child: const Text('Đăng nhập', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               ),
             ),
         ],

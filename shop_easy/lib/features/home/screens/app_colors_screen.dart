@@ -30,14 +30,7 @@ class AppColorsScreen extends StatelessWidget {
           decoration: BoxDecoration(
             color: maMasc,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.grey.shade300, width: 1),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 4,
-                offset: Offset(0, 2),
-              ),
-            ],
+            border: Border.all(color: maMasc.withValues(alpha: 0.75), width: 1),
           ),
         ),
         const SizedBox(height: 6),
@@ -51,30 +44,29 @@ class AppColorsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('TH 20: Bảng Màu ShopEasy'),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: SingleChildScrollView(
           child: Wrap(
-            spacing: 16, 
-            runSpacing:
-                16, // Khoảng cách theo chiều dọc khi xuống hàng
+            spacing: 16,
+            runSpacing: 16,
             children: [
-              _oMau('primary', AppColors.primary),
-              _oMau('primaryLight', AppColors.primaryLight),
-              _oMau('secondary', AppColors.secondary),
-              _oMau('success', AppColors.success),
-              _oMau('error', AppColors.error),
-              _oMau('background', AppColors.background),
-              _oMau('surface', AppColors.surface),
-              _oMau('textPrimary', AppColors.textPrimary),
-              _oMau('textSecondary', AppColors.textSecondary),
-              _oMau('divider', AppColors.divider),
+              _oMau('primary', scheme.primary),
+              _oMau('primaryContainer', scheme.primaryContainer),
+              _oMau('secondary', scheme.secondary),
+              _oMau('success', scheme.tertiary),
+              _oMau('error', scheme.error),
+              _oMau('background', scheme.surface),
+              _oMau('surface', scheme.surfaceContainer),
+              _oMau('textPrimary', scheme.onSurface),
+              _oMau('textSecondary', scheme.onSurfaceVariant),
+              _oMau('divider', scheme.outlineVariant),
             ],
           ),
         ),

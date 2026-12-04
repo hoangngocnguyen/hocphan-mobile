@@ -74,20 +74,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6FB),
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-        foregroundColor: AppColors.textPrimary,
         title: const Text(
           'Thông báo',
           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.done_all, color: AppColors.textPrimary),
+            icon: const Icon(Icons.done_all),
             tooltip: 'Đánh dấu tất cả đã đọc',
             onPressed: _markAllAsRead,
           ),
@@ -95,7 +92,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: _handleRefresh,
-        color: AppColors.primary,
+        color: scheme.primary,
         child: ListView.builder(
           padding: const EdgeInsets.all(16),
           itemCount: _sections.length,
@@ -106,49 +103,44 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Nhãn phân loại thời gian (Hôm nay, Trước đó,...)
                 Padding(
                   padding: const EdgeInsets.only(left: 8, bottom: 8, top: 12),
                   child: Text(
                     section['label'] as String,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textSecondary,
+                      color: scheme.onSurfaceVariant,
                       letterSpacing: 0.5,
                       fontSize: 12,
                     ),
                   ),
                 ),
-                // Danh sách item trong nhóm
                 ...items.map((item) {
                   final bool isRead = item['isRead'] as bool;
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: isRead
+                          ? scheme.surfaceContainer
+                          : scheme.primaryContainer.withValues(alpha: 0.72),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: const Color(0xFFE7ECF3),
-                        width: 1,
+                        color: isRead
+                            ? scheme.outlineVariant
+                            : scheme.primary.withValues(alpha: 0.38),
                       ),
                     ),
                     child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       leading: CircleAvatar(
                         radius: 20,
-                        backgroundColor: isRead
-                            ? const Color(0xFFE2E8F0)
-                            : AppColors.primary,
+                        backgroundColor:
+                            isRead ? scheme.surfaceContainerHigh : scheme.primary,
                         child: Icon(
                           Icons.notifications_outlined,
-                          color: isRead ? AppColors.textSecondary : Colors.white,
+                          color: isRead ? scheme.onSurfaceVariant : scheme.onPrimary,
                           size: 20,
                         ),
                       ),
@@ -158,7 +150,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 14,
-                          color: AppColors.textPrimary,
+                          color: isRead ? scheme.onSurface : scheme.onPrimaryContainer,
                           fontWeight: isRead ? FontWeight.w500 : FontWeight.w700,
                         ),
                       ),
@@ -166,28 +158,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           item['title'] as String,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
-                          ),
+                          style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
                         ),
                       ),
                       trailing: !isRead
                           ? Container(
                               width: 10,
                               height: 10,
-                              decoration: const BoxDecoration(
-                                color: Colors.orange, // Chấm màu cam cho tin nhắn chưa đọc
+                              decoration: BoxDecoration(
+                                color: scheme.secondary,
                                 shape: BoxShape.circle,
                               ),
                             )
                           : null,
-                      onTap: () {
-                        // Chạm vào để đổi trạng thái thành đã đọc ngay lập tức
-                        setState(() {
-                          item['isRead'] = true;
-                        });
-                      },
+                      onTap: () => setState(() => item['isRead'] = true),
                     ),
                   );
                 }),

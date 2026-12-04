@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shop_easy/features/onboarding/screens/onboarding_screen.dart';
 
-import '../../../core/constants/app_colors.dart';
 import '../../main/screens/main_layout_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -118,8 +117,10 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: scheme.primaryContainer,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -127,10 +128,10 @@ class _SplashScreenState extends State<SplashScreen>
             // Giai đoạn 1: Logo Fade In
             FadeTransition(
               opacity: _fadeAnimation,
-              child: const Icon(
+              child: Icon(
                 Icons.shopping_bag_rounded,
                 size: 90,
-                color: Colors.white,
+                color: scheme.onPrimaryContainer,
               ),
             ),
             const SizedBox(height: 16),
@@ -139,20 +140,20 @@ class _SplashScreenState extends State<SplashScreen>
             SlideTransition(
               position: _slideAnimation,
               child: Column(
-                children: const [
+                children: [
                   Text(
                     'ShopEasy',
                     style: TextStyle(
                       fontSize: 36,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: scheme.onPrimaryContainer,
                       letterSpacing: 1.5,
                     ),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
                     'Mua sắm thông minh, thảnh thơi mua sắm',
-                    style: TextStyle(fontSize: 14, color: Colors.white70),
+                    style: TextStyle(fontSize: 14, color: scheme.onPrimaryContainer),
                   ),
                 ],
               ),
@@ -162,8 +163,8 @@ class _SplashScreenState extends State<SplashScreen>
             // Giai đoạn 3: Loading Indicator Fade In
             FadeTransition(
               opacity: _loadingFadeAnimation,
-              child: const CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+              child: CircularProgressIndicator(
+                color: scheme.onPrimaryContainer,
               ),
             ),
           ],

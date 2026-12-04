@@ -18,15 +18,20 @@ class WeatherCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDark = scheme.brightness == Brightness.dark;
+
     return Container(
       width: 340,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF0B5ED7), Color(0xFF0B3F9D)],
+          colors: isDark
+              ? const [Color(0xFF1F3A5F), Color(0xFF172A45)]
+              : const [Color(0xFF4A7DB8), Color(0xFF2F5F94)],
         ),
         boxShadow: [
           BoxShadow(

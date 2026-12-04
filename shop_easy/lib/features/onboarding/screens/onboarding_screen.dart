@@ -53,8 +53,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -66,13 +67,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   if (_currentIndex < _onboardingData.length - 1)
                     TextButton(
-                      onPressed: () {
-                        _completeOnboarding();
-                      },
-                      child: const Text(
-                        'Bỏ qua',
-                        style: TextStyle(color: Colors.grey, fontSize: 16),
-                      ),
+                      onPressed: _completeOnboarding,
+                      child: Text('Bỏ qua', style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 16)),
                     ),
                 ],
               ),
@@ -101,13 +97,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             height: 260,
                             width: 260,
                             decoration: BoxDecoration(
-                              color: Colors.grey[200],
+                              color: Theme.of(context).colorScheme.surfaceContainerHigh,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               _onboardingData[index]['icon'],
                               size: 90,
-                              color: Colors.grey,
+                              color: Theme.of(context).colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -116,10 +112,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         // Tiêu đề
                         Text(
                           _onboardingData[index]['title']!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: Colors.black87,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -128,9 +124,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         // Mô tả ngắn
                         Text(
                           _onboardingData[index]['description']!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
-                            color: Colors.grey,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                             height: 1.4,
                           ),
                           textAlign: TextAlign.center,
@@ -161,9 +157,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             : 8, // Đang chọn thì dài hơn
                         decoration: BoxDecoration(
                           color: _currentIndex == index
-                              ? AppColors
-                                    .primary // Màu chủ đạo của app
-                              : Colors.grey[300],
+                              ? scheme.primary
+                              : scheme.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -171,7 +166,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
 
                   // Nút chuyển tiếp / Nút "Bắt đầu" ở trang cuối
-                  ElevatedButton(
+                  FilledButton(
                     onPressed: () {
                       if (_currentIndex < _onboardingData.length - 1) {
                         _pageController.nextPage(
@@ -182,16 +177,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         _completeOnboarding();
                       }
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 24,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                     ),
                     child: Text(
                       _currentIndex == _onboardingData.length - 1
