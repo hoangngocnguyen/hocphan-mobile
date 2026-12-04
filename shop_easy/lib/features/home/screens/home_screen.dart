@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shop_easy/core/constants/app_colors.dart';
 import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/auth/screens/login_screen.dart';
 import 'package:shop_easy/features/auth/screens/register_screen.dart';
@@ -82,7 +83,43 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ShopEasy - Trang chủ'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: scheme.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: scheme.outlineVariant, width: 1.5),
+              ),
+              child: Icon(
+                Icons.storefront_outlined,
+                color: AppColors.primary,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 10),
+            RichText(
+              text: TextSpan(
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                  color: scheme.onSurface,
+                ),
+                children: [
+                  const TextSpan(text: 'Shop'),
+                  TextSpan(
+                    text: 'Easy',
+                    style: TextStyle(color: AppColors.primary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
         actions: isAuthenticated
             ? [
                 Stack(
@@ -95,10 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           MaterialPageRoute(builder: (_) => const CartScreen()),
                         );
                       },
-                      icon: const Icon(
-                        Icons.shopping_bag_outlined,
-                        size: 28,
-                      ),
+                      icon: const Icon(Icons.shopping_bag_outlined, size: 28),
                     ),
                     Positioned(
                       right: 4,
@@ -146,12 +180,17 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: const Icon(Icons.login_rounded),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 8,
+                  ),
                   child: OutlinedButton(
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const RegisterScreen(),
+                        ),
                       );
                     },
                     child: const Text(
@@ -171,9 +210,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: TextField(
               controller: _searchController,
               textInputAction: TextInputAction.search,
-              onSubmitted: (value) {
-                context.read<ProductProvider>().search(value);
-              },
+              onSubmitted: (value) =>
+                  context.read<ProductProvider>().search(value),
               decoration: InputDecoration(
                 hintText: 'Tìm sản phẩm...',
                 suffixIcon: _searchController.text.isEmpty
@@ -187,7 +225,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         icon: const Icon(Icons.close_rounded),
                       ),
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: (value) {
+                setState(() {});
+                context.read<ProductProvider>().search(value);
+              },
             ),
           ),
           _buildCategoryChips(productProvider),
@@ -283,11 +324,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.error_outline,
-              size: 48,
-              color: scheme.onSurfaceVariant,
-            ),
+            Icon(Icons.error_outline, size: 48, color: scheme.onSurfaceVariant),
             const SizedBox(height: 12),
             Text(
               provider.error!,
@@ -357,9 +394,9 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             },
             onFavoritePressed: () {
-              final isAdded = context
-                  .read<FavoriteNotifier>()
-                  .toggleFavorite(product);
+              final isAdded = context.read<FavoriteNotifier>().toggleFavorite(
+                product,
+              );
               if (isAdded) {
                 AppSnackBar.success(
                   context,

@@ -17,6 +17,7 @@ class ProductProvider extends ChangeNotifier {
   String? _error;
   int _skip = 0;
   final int _limit = 10;
+  int _queryVersion = 0;
 
   // Getters
   List<Product> get products => _products;
@@ -34,6 +35,7 @@ class ProductProvider extends ChangeNotifier {
 
   /// Load trang đầu tiên
   Future<void> fetchProducts() async {
+    final queryVersion = ++_queryVersion;
     _isLoading = true;
     _error = null;
     _selectedCategory = null;
@@ -44,14 +46,18 @@ class ProductProvider extends ChangeNotifier {
     try {
       _skip = 0;
       final result = await _service.getProducts(limit: _limit, skip: _skip);
+      if (queryVersion != _queryVersion) return;
       _products = result.products;
       _skip = _products.length;
       _hasMore = _products.length < result.total;
     } catch (e) {
+      if (queryVersion != _queryVersion) return;
       _error = errorMessage(e);
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (queryVersion == _queryVersion) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -72,6 +78,7 @@ class ProductProvider extends ChangeNotifier {
       return;
     }
 
+    final queryVersion = ++_queryVersion;
     _selectedCategory = slug;
     _searchKeyword = '';
     _isLoading = true;
@@ -80,18 +87,24 @@ class ProductProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _products = await _service.getProductsByCategory(slug);
+      final products = await _service.getProductsByCategory(slug);
+      if (queryVersion != _queryVersion) return;
+      _products = products;
     } catch (e) {
+      if (queryVersion != _queryVersion) return;
       _error = errorMessage(e);
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (queryVersion == _queryVersion) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
   /// Tìm kiếm sản phẩm
   Future<void> search(String keyword) async {
     final trimmed = keyword.trim();
+    final queryVersion = ++_queryVersion;
     if (trimmed.isEmpty) {
       await fetchProducts();
       return;
@@ -105,12 +118,17 @@ class ProductProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _products = await _service.searchProducts(trimmed);
+      final products = await _service.searchProducts(trimmed);
+      if (queryVersion != _queryVersion) return;
+      _products = products;
     } catch (e) {
+      if (queryVersion != _queryVersion) return;
       _error = errorMessage(e);
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (queryVersion == _queryVersion) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
