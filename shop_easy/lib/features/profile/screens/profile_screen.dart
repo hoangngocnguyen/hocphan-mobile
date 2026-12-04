@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shop_easy/core/constants/app_colors.dart';
 import 'package:shop_easy/features/admin/screens/admin_dashboard_screen.dart';
+import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/auth/screens/login_screen.dart';
 import 'package:shop_easy/features/cart/screens/cart_screen.dart';
 import 'package:shop_easy/features/order/screens/order_screen.dart';
@@ -20,13 +22,21 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userName = isLoggedIn ? 'Hoàng Nguyễn' : 'Khách hàng';
-    final email = isLoggedIn
-        ? 'hoang.nguyen@gmail.com'
-        : 'Vui lòng đăng nhập để trải nghiệm đầy đủ';
-    final avatarUrl = isLoggedIn ?
-        'https://res.cloudinary.com/dojey70x3/image/upload/v1794666881/Avatar_vptggz.jpg'
-        : 'https://i.pinimg.com/736x/bc/43/98/bc439871417621836a0eeea768d60944.jpg';
+    final user = context.watch<AuthProvider>().user;
+    final loggedIn = user != null || isLoggedIn;
+    final userName = user != null
+        ? user.fullName
+        : (loggedIn ? 'Hoàng Nguyễn' : 'Khách hàng');
+    final email = user != null
+        ? user.email
+        : (loggedIn
+            ? 'hoang.nguyen@gmail.com'
+            : 'Vui lòng đăng nhập để trải nghiệm đầy đủ');
+    final avatarUrl = user != null && user.image.isNotEmpty
+        ? user.image
+        : (loggedIn
+            ? 'https://res.cloudinary.com/dojey70x3/image/upload/v1794666881/Avatar_vptggz.jpg'
+            : 'https://i.pinimg.com/736x/bc/43/98/bc439871417621836a0eeea768d60944.jpg');
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FB),
@@ -40,7 +50,7 @@ class ProfileScreen extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24),
         ),
         actions: [
-          if (isLoggedIn)
+          if (loggedIn)
             IconButton(
               onPressed: () {
                 Navigator.push(
@@ -71,7 +81,7 @@ class ProfileScreen extends StatelessWidget {
                 userName: userName,
                 email: email,
                 avatarUrl: avatarUrl,
-                isLoggedIn: isLoggedIn,
+                isLoggedIn: loggedIn,
                 onLogin: () {
                   Navigator.push(
                     context,
@@ -94,7 +104,7 @@ class ProfileScreen extends StatelessWidget {
                   );
                 },
               ),
-              if (isAdmin)
+              if (user != null && user.isAdmin)
                 ProfileMenuItem(
                   icon: Icons.dashboard_customize_rounded,
                   title: 'Dashboard Admin',
@@ -132,6 +142,36 @@ class ProfileScreen extends StatelessWidget {
                 accent: const Color(0xFFEC4899),
                 onTap: () {},
               ),
+              if (loggedIn) ...[
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    context.read<AuthProvider>().logout();
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const LoginScreen(),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                  icon: const Icon(Icons.logout_rounded, color: AppColors.error),
+                  label: const Text(
+                    'Đăng xuất',
+                    style: TextStyle(
+                      color: AppColors.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    side: const BorderSide(color: AppColors.error),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

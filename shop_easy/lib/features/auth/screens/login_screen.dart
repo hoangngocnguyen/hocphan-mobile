@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shop_easy/core/constants/app_colors.dart';
+import 'package:shop_easy/features/auth/providers/auth_provider.dart';
 import 'package:shop_easy/features/auth/screens/forgot_password_screen.dart';
 import 'package:shop_easy/features/auth/screens/register_screen.dart';
 import 'package:shop_easy/features/main/screens/main_layout_screen.dart';
@@ -24,11 +26,22 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() {
-    final email = _emailController.text.trim();
+  Future<void> _handleLogin() async {
+    final username = _emailController.text.trim();
     final password = _passwordController.text.trim();
 
-    if (email == 'hoang@gmail.com' && password == '123456') {
+    if (username.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vui lòng nhập tên đăng nhập và mật khẩu.'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    final ok = await context.read<AuthProvider>().login(username, password);
+    if (ok && mounted) {
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
@@ -39,19 +52,12 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         (route) => false,
       );
-      return;
     }
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.'),
-        backgroundColor: AppColors.error,
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -99,11 +105,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 32),
                   TextField(
                     controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
+                    keyboardType: TextInputType.text,
                     decoration: InputDecoration(
-                      labelText: 'Email',
-                      hintText: 'Nhập email của bạn',
-                      prefixIcon: const Icon(Icons.email_outlined, color: AppColors.primary),
+                      labelText: 'Tên đăng nhập',
+                      hintText: 'Nhập tên đăng nhập (vd: emilys)',
+                      prefixIcon: const Icon(Icons.person_outline, color: AppColors.primary),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -187,8 +193,16 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
+                  if (auth.error != null) ...[
+                    Text(
+                      auth.error!,
+                      style: const TextStyle(color: AppColors.error, fontSize: 13),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   ElevatedButton(
-                    onPressed: _handleLogin,
+                    onPressed: auth.isLoading ? null : _handleLogin,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -198,10 +212,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       elevation: 2,
                     ),
-                    child: const Text(
-                      'Đăng nhập',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
+                    child: auth.isLoading
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text(
+                            'Đăng nhập',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
                   ),
                   const SizedBox(height: 24),
                   Row(

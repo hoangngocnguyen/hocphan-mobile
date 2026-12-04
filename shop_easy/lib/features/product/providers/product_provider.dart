@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:shop_easy/core/network/api_error.dart';
 import 'package:shop_easy/features/product/models/product_model.dart';
 import 'package:shop_easy/features/product/services/product_service.dart';
 
@@ -6,6 +7,8 @@ class ProductProvider extends ChangeNotifier {
   final ProductService _service;
 
   List<Product> _products = [];
+  List<String> _categories = [];
+  String? _selectedCategory;
   Product? _selectedProduct;
   bool _isLoading = false;
   bool _isLoadingMore = false;
@@ -16,6 +19,8 @@ class ProductProvider extends ChangeNotifier {
 
   // Getters
   List<Product> get products => _products;
+  List<String> get categories => _categories;
+  String? get selectedCategory => _selectedCategory;
   Product? get selectedProduct => _selectedProduct;
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
@@ -29,6 +34,7 @@ class ProductProvider extends ChangeNotifier {
   Future<void> fetchProducts() async {
     _isLoading = true;
     _error = null;
+    _selectedCategory = null;
     notifyListeners();
 
     try {
@@ -38,7 +44,62 @@ class ProductProvider extends ChangeNotifier {
       _skip = _products.length;
       _hasMore = _products.length < result.total;
     } catch (e) {
-      _error = 'Không thể tải danh sách sản phẩm: $e';
+      _error = errorMessage(e);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Load danh sách danh mục
+  Future<void> fetchCategories() async {
+    try {
+      _categories = await _service.getCategories();
+      notifyListeners();
+    } catch (_) {
+      // Giữ danh sách rỗng nếu tải danh mục thất bại
+    }
+  }
+
+  /// Lọc sản phẩm theo danh mục (null hoặc 'Tất cả' -> tải tất cả)
+  Future<void> selectCategory(String? slug) async {
+    if (slug == null) {
+      await fetchProducts();
+      return;
+    }
+    _selectedCategory = slug;
+    _isLoading = true;
+    _error = null;
+    _hasMore = false;
+    notifyListeners();
+
+    try {
+      _products = await _service.getProductsByCategory(slug);
+    } catch (e) {
+      _error = errorMessage(e);
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Tìm kiếm sản phẩm
+  Future<void> search(String keyword) async {
+    final trimmed = keyword.trim();
+    if (trimmed.isEmpty) {
+      await fetchProducts();
+      return;
+    }
+    _selectedCategory = null;
+    _isLoading = true;
+    _error = null;
+    _hasMore = false;
+    notifyListeners();
+
+    try {
+      _products = await _service.searchProducts(trimmed);
+    } catch (e) {
+      _error = errorMessage(e);
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -47,7 +108,7 @@ class ProductProvider extends ChangeNotifier {
 
   /// Load thêm sản phẩm (infinite scroll / phân trang)
   Future<void> loadMore() async {
-    if (_isLoadingMore || !_hasMore) return;
+    if (_isLoadingMore || !_hasMore || _selectedCategory != null) return;
 
     _isLoadingMore = true;
     notifyListeners();
@@ -58,7 +119,7 @@ class ProductProvider extends ChangeNotifier {
       _skip = _products.length;
       _hasMore = _products.length < result.total;
     } catch (e) {
-      _error = 'Không thể tải thêm sản phẩm: $e';
+      _error = errorMessage(e);
     } finally {
       _isLoadingMore = false;
       notifyListeners();
@@ -75,7 +136,7 @@ class ProductProvider extends ChangeNotifier {
     try {
       _selectedProduct = await _service.getProductById(id);
     } catch (e) {
-      _error = 'Không thể tải chi tiết sản phẩm: $e';
+      _error = errorMessage(e);
     } finally {
       _isLoading = false;
       notifyListeners();

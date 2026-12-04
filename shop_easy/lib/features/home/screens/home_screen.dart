@@ -30,7 +30,9 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     // Lần đầu load danh sách sản phẩm từ API
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ProductProvider>().fetchProducts();
+      final provider = context.read<ProductProvider>();
+      provider.fetchProducts();
+      provider.fetchCategories();
     });
 
     // Lắng nghe scroll để load more (infinite scroll)
@@ -208,6 +210,10 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(16.0),
             color: AppColors.surface,
             child: TextField(
+              textInputAction: TextInputAction.search,
+              onSubmitted: (value) {
+                context.read<ProductProvider>().search(value);
+              },
               onChanged: (value) {
                 setState(() {
                   _searchQuery = value;
