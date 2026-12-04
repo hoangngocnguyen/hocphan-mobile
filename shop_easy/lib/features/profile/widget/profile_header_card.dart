@@ -41,25 +41,38 @@ class ProfileHeaderCard extends StatelessWidget {
           CircleAvatar(
             radius: 54,
             backgroundColor: Colors.white,
-            child: ClipOval(
-              child: Image.network(
-                avatarUrl,
-                width: 106,
-                height: 106,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Icon(
-                    Icons.person_rounded,
-                    size: 52,
+            child: !isLoggedIn
+                ? const Icon(
+                    Icons.person_outline_rounded,
+                    size: 58,
                     color: AppColors.primary,
-                  );
-                },
-              ),
-            ),
+                  )
+                : ClipOval(
+                    child: avatarUrl.isNotEmpty
+                        ? Image.network(
+                            avatarUrl,
+                            width: 106,
+                            height: 106,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(
+                                Icons.person_rounded,
+                                size: 52,
+                                color: AppColors.primary,
+                              );
+                            },
+                          )
+                        : const Icon(
+                            Icons.person_rounded,
+                            size: 52,
+                            color: AppColors.primary,
+                          ),
+                  ),
           ),
           const SizedBox(height: 16),
           Text(
-            userName,
+            isLoggedIn ? userName : 'Khách hàng',
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.w800,
@@ -68,22 +81,24 @@ class ProfileHeaderCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            email,
+            isLoggedIn ? email : 'Vui lòng đăng nhập để trải nghiệm đầy đủ',
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 15,
             ),
           ),
-          const SizedBox(height: 18),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              QuickStat(label: 'Bài viết', value: '12'),
-              QuickStat(label: 'Người theo dõi', value: '1.2K'),
-              QuickStat(label: 'Đang theo dõi', value: '428'),
-            ],
-          ),
+          if (isLoggedIn) ...[
+            const SizedBox(height: 18),
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                QuickStat(label: 'Bài viết', value: '12'),
+                QuickStat(label: 'Người theo dõi', value: '1.2K'),
+                QuickStat(label: 'Đang theo dõi', value: '428'),
+              ],
+            ),
+          ],
           const SizedBox(height: 18),
           if (!isLoggedIn)
             SizedBox(
@@ -100,10 +115,7 @@ class ProfileHeaderCard extends StatelessWidget {
                 ),
                 child: const Text(
                   'Đăng nhập',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),
             ),

@@ -32,19 +32,18 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
     final pages = [
       HomeScreen(isLoggedIn: widget.isLoggedIn),
       const NotificationsScreen(),
-      ProfileScreen(isLoggedIn: widget.isLoggedIn),
+      const ProfileScreen(),
     ];
 
     return Scaffold(
-      body: IndexedStack( // giữ toàn bộ danh sách màn hình trong bộ nhớ, chỉ hiển thị màn hình theo index hiện tại -> chuyển tab không reload
+      body: IndexedStack(
+        // giữ toàn bộ danh sách màn hình trong bộ nhớ, chỉ hiển thị màn hình theo index hiện tại -> chuyển tab không reload
         index: _selectedIndex,
         children: pages,
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: AppColors.divider),
-          ),
+          border: Border(top: BorderSide(color: AppColors.divider)),
         ),
         child: SafeArea(
           child: NavigationBar(
@@ -52,7 +51,8 @@ class _MainLayoutScreenState extends State<MainLayoutScreen> {
             selectedIndex: _selectedIndex,
             onDestinationSelected: (index) {
               setState(() {
-                _selectedIndex = index; // bấm nút bên dưới thay đổi index -> chuyển trang
+                _selectedIndex =
+                    index; // bấm nút bên dưới thay đổi index -> chuyển trang
               });
             },
             backgroundColor: AppColors.surface,
