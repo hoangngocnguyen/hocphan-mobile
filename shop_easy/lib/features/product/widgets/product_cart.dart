@@ -31,6 +31,7 @@ class ProductCart extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: Card(
         elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: scheme.outlineVariant),
@@ -40,37 +41,32 @@ class ProductCart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              margin: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: semantics.imageFrame,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(7),
-                    child: AspectRatio(
-                      aspectRatio: 1.1,
-                      child: Image.network(
-                        product.thumbnail,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) =>
-                            Container(
-                          color: semantics.productPlaceholder,
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.image_not_supported,
-                            color: scheme.onSurfaceVariant,
-                          ),
+            // 1. Ảnh tràn viền toàn bộ phần trên của Card
+            Stack(
+              children: [
+                AspectRatio(
+                  aspectRatio: 1.18,
+                  child: Container(
+                    color: semantics.imageFrame,
+                    child: Image.network(
+                      product.thumbnail,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        color: semantics.productPlaceholder,
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.image_not_supported_outlined,
+                          color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ),
                   ),
+                ),
+                // Badge giảm giá
+                if (product.discountPercentage > 0)
                   Positioned(
-                    top: 6,
-                    left: 6,
+                    top: 8,
+                    left: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 6,
@@ -78,121 +74,145 @@ class ProductCart extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: scheme.error,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         '-${product.discountPercentage.toStringAsFixed(0)}%',
                         style: TextStyle(
                           color: scheme.onError,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                   ),
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: CircleAvatar(
-                      radius: 15,
-                      backgroundColor: scheme.surface.withValues(alpha: 0.92),
-                      child: IconButton(
-                        padding: EdgeInsets.zero,
-                        icon: Icon(
+                // Nút yêu thích
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Material(
+                    color: scheme.surface.withValues(alpha: 0.9),
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      onTap: onFavoritePressed,
+                      customBorder: const CircleBorder(),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(
                           isFavorite
                               ? Icons.favorite_rounded
-                              : Icons.favorite_border,
+                              : Icons.favorite_border_rounded,
                           size: 16,
                           color: isFavorite
                               ? scheme.error
                               : scheme.onSurfaceVariant,
                         ),
-                        onPressed: onFavoritePressed,
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: 34,
-                    child: Text(
+
+            // 2. Nội dung bên dưới (chỉ padding phần content, tự căn đều đáy)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Tên sản phẩm
+                    Text(
                       product.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: scheme.onSurface,
-                        fontSize: 12,
+                        fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        height: 1.2,
+                        height: 1.25,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 4,
-                    runSpacing: 2,
-                    children: [
-                      const Icon(Icons.star, size: 13, color: Colors.amber),
-                      Text(
-                        '${product.rating}',
-                        style: TextStyle(
-                          color: scheme.onSurface,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                    const SizedBox(height: 4),
+
+                    // Đánh giá sao thanh thoát
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.star_rounded,
+                          size: 13,
+                          color: AppColors.warning,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 4,
-                    runSpacing: 2,
-                    children: [
-                      Text(
-                        AppFormatters.formatPrice(product.finalPrice),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: scheme.secondary,
+                        const SizedBox(width: 3),
+                        Text(
+                          product.rating.toStringAsFixed(1),
+                          style: TextStyle(
+                            color: scheme.onSurfaceVariant,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
-                      ),
-                      Text(
-                        AppFormatters.formatPrice(product.price),
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: scheme.onSurfaceVariant,
-                          decoration: TextDecoration.lineThrough,
+                      ],
+                    ),
+
+                    const Spacer(),
+
+                    // Giá bán (màu cam secondary) và giá gốc gạch ngang
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            AppFormatters.formatPrice(product.finalPrice),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: scheme.secondary,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 30,
-                    child: FilledButton(
-                      onPressed: addToCart,
-                      style: FilledButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
+                        if (product.discountPercentage > 0) ...[
+                          const SizedBox(width: 6),
+                          Text(
+                            AppFormatters.formatPrice(product.price),
+                            maxLines: 1,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: scheme.onSurfaceVariant,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+
+                    // Nút thêm vào giỏ (màu xanh primary)
+                    SizedBox(
+                      width: double.infinity,
+                      height: 30,
+                      child: FilledButton(
+                        onPressed: addToCart,
+                        style: FilledButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
-                      ),
-                      child: const Text(
-                        'Thêm vào giỏ',
-                        style: TextStyle(fontSize: 11),
+                        child: const Text(
+                          'Thêm vào giỏ',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shop_easy/core/constants/app_colors.dart';
 import 'package:shop_easy/core/utils/formatters.dart';
 import 'package:shop_easy/core/widgets/app_snackbar.dart';
 import 'package:shop_easy/features/auth/providers/auth_provider.dart';
@@ -51,6 +52,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Khung ảnh sản phẩm
               Container(
                 padding: const EdgeInsets.only(bottom: 14),
                 decoration: BoxDecoration(
@@ -182,128 +184,171 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
               ),
               const SizedBox(height: 18),
+
+              // 1. Tên sản phẩm + Badge còn hàng ghim thẳng hàng trên cùng (top)
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: Text(
                       product.title,
                       style: TextStyle(
-                        fontSize: 22,
+                        fontSize: 21,
                         fontWeight: FontWeight.w800,
+                        height: 1.25,
                         color: scheme.onSurface,
                       ),
                     ),
                   ),
+                  const SizedBox(width: 12),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    margin: const EdgeInsets.only(top: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
-                      color: scheme.tertiaryContainer,
+                      color: AppColors.successSoft,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Text(
+                    child: const Text(
                       'Còn hàng',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: scheme.onTertiaryContainer,
+                        color: AppColors.success,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
+
+              // Đánh giá sao
               Row(
                 children: [
                   Row(
                     children: List.generate(
                       5,
-                      (_) => const Icon(Icons.star_rounded, color: Color(0xFFFDBA2F), size: 18),
+                      (_) => const Icon(
+                        Icons.star_rounded,
+                        color: AppColors.warning,
+                        size: 18,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 6),
                   Text(
                     product.rating.toStringAsFixed(1),
-                    style: TextStyle(fontWeight: FontWeight.w700, color: scheme.onSurface),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    AppFormatters.formatPrice(product.finalPrice),
-                    style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: scheme.secondary),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    AppFormatters.formatPrice(product.price),
                     style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
                       color: scheme.onSurfaceVariant,
-                      fontSize: 16,
-                      decoration: TextDecoration.lineThrough,
-                    ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: scheme.errorContainer,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      '-${product.discountPercentage.toStringAsFixed(0)}%',
-                      style: TextStyle(color: scheme.onErrorContainer, fontWeight: FontWeight.w800),
                     ),
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+
+              // 2. Cụm giá bán: Căn thẳng chân chữ (baseline) + badge giảm giá đồng bộ màu
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          AppFormatters.formatPrice(product.finalPrice),
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: scheme.secondary,
+                          ),
+                        ),
+                        if (product.discountPercentage > 0) ...[
+                          const SizedBox(width: 10),
+                          Text(
+                            AppFormatters.formatPrice(product.price),
+                            style: TextStyle(
+                              color: scheme.onSurfaceVariant,
+                              fontSize: 15,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (product.discountPercentage > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: scheme.error,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        '-${product.discountPercentage.toStringAsFixed(0)}%',
+                        style: TextStyle(
+                          color: scheme.onError,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
               const SizedBox(height: 18),
-              // Đưa phần chọn số lượng lên trên mô tả
+
+              // 3. Box chọn số lượng thu gọn tinh tế
               Row(
                 children: [
                   Text(
                     'Số lượng',
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
                       color: scheme.onSurface,
                     ),
                   ),
                   const Spacer(),
                   Container(
+                    height: 36,
                     decoration: BoxDecoration(
                       color: scheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: scheme.outlineVariant),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
-                          tooltip: 'Giảm số lượng',
-                          onPressed: _quantity > 1
+                        _QuantityButton(
+                          icon: Icons.remove_rounded,
+                          onTap: _quantity > 1
                               ? () => setState(() => _quantity--)
                               : null,
-                          icon: const Icon(Icons.remove_rounded),
                         ),
-                        SizedBox(
-                          width: 44,
+                        Container(
+                          constraints: const BoxConstraints(minWidth: 36),
+                          alignment: Alignment.center,
                           child: Text(
                             '$_quantity',
-                            textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontWeight: FontWeight.w800,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
                               color: scheme.onSurface,
                             ),
                           ),
                         ),
-                        IconButton(
-                          tooltip: 'Tăng số lượng',
-                          onPressed: _quantity < 99
+                        _QuantityButton(
+                          icon: Icons.add_rounded,
+                          onTap: _quantity < 99
                               ? () => setState(() => _quantity++)
                               : null,
-                          icon: const Icon(Icons.add_rounded),
                         ),
                       ],
                     ),
@@ -311,23 +356,30 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ],
               ),
               const SizedBox(height: 18),
+
+              // Mô tả sản phẩm
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: scheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(color: scheme.outlineVariant),
                 ),
                 child: Text(
                   product.description,
-                  style: TextStyle(color: scheme.onSurfaceVariant, height: 1.7, fontSize: 15),
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    height: 1.6,
+                    fontSize: 14.5,
+                  ),
                 ),
               ),
             ],
           ),
         ),
       ),
+
       // Thanh nút hành động cố định ở dưới đáy màn hình
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -363,12 +415,15 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       );
                     },
                     style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.symmetric(vertical: 15),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text('Thêm vào giỏ'),
+                    child: const Text(
+                      'Thêm vào giỏ',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -396,17 +451,49 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     style: FilledButton.styleFrom(
                       backgroundColor: scheme.secondary,
                       foregroundColor: scheme.onSecondary,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: const EdgeInsets.symmetric(vertical: 15),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text('Mua ngay'),
+                    child: const Text(
+                      'Mua ngay',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuantityButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  const _QuantityButton({required this.icon, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isDisabled = onTap == null;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: SizedBox(
+        width: 34,
+        height: 34,
+        child: Icon(
+          icon,
+          size: 18,
+          color: isDisabled
+              ? scheme.onSurfaceVariant.withValues(alpha: 0.4)
+              : scheme.onSurface,
         ),
       ),
     );

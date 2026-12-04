@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shop_easy/core/constants/app_colors.dart';
 import 'package:shop_easy/features/order/widgets/order_card.dart';
 
 class OrderScreen extends StatefulWidget {
@@ -19,126 +18,111 @@ class _OrderScreenState extends State<OrderScreen>
     _OrderTabData(label: 'Đã giao', status: 'completed'),
   ];
 
-  final List<Map<String, dynamic>> _orders = const [
+  static const List _orders = [
+    // --- TAB: CHỜ XỬ LÝ (4 đơn) ---
     {
       'status': 'pending',
       'orderCode': '#DH-2026-0148',
-      'productName': 'Laptop Lenovo ThinkBook 14 G6 IRL 21KG00BXVN',
-      'imageUrl': 'https://bizweb.dktcdn.net/thumb/grande/100/329/122/products/laptop-lenovo-thinkbook-14-g6-irl-21kg00bxvn-5.jpg?v=1730690560750',
-      'deliveryMessage': 'Đang chờ xác nhận',
+      'productName': 'Laptop Lenovo ThinkBook 14 G6 IRL Intel Core i5',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=80',
+      'deliveryMessage': 'Đang chờ người bán xác nhận',
       'quantity': 1,
-      'total': 21990000.0,
-      'accentColor': Color(0xFFF59E0B),
+      'total': 899.00,
+    },
+    {
+      'status': 'pending',
+      'orderCode': '#DH-2026-0153',
+      'productName': 'Bàn phím cơ không dây Keychron K2 Pro RGB',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80',
+      'deliveryMessage': 'Đang chuẩn bị hàng tại kho',
+      'quantity': 1,
+      'total': 115.50,
+    },
+    {
+      'status': 'pending',
+      'orderCode': '#DH-2026-0159',
+      'productName': 'Balo chống sốc Laptop 15.6 inch tối giản',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80',
+      'deliveryMessage': 'Đang chờ bàn giao đơn vị vận chuyển',
+      'quantity': 2,
+      'total': 78.00,
+    },
+    {
+      'status': 'pending',
+      'orderCode': '#DH-2026-0164',
+      'productName': 'Chuột công thái học Logitech MX Master 3S',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80',
+      'deliveryMessage': 'Đang chờ xác nhận thanh toán',
+      'quantity': 1,
+      'total': 99.00,
+    },
+
+    // --- TAB: ĐANG GIAO (3 đơn) ---
+    {
+      'status': 'shipping',
+      'orderCode': '#DH-2026-0137',
+      'productName': 'Tai nghe chống ồn Sony WH-1000XM5 Wireless',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+      'deliveryMessage': 'Đơn hàng đang trên đường giao đến bạn',
+      'quantity': 1,
+      'total': 329.00,
     },
     {
       'status': 'shipping',
-      'orderCode': '#DH-2026-0151',
-      'productName': 'Áo khoác gió thể thao trượt nước cao cấp',
-      'imageUrl': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSXioZHMB2KS5qQSorYjEG6AoyXaqeaAMSHRMt4DaYtQ&s=10',
-      'deliveryMessage': 'Nhân viên đang giao',
-      'quantity': 2,
-      'total': 640000.0,
-      'accentColor': Color(0xFF2563EB),
-    },
-    {
-      'status': 'completed',
-      'orderCode': '#DH-2026-0162',
-      'productName': 'Laptop Asus Vivobook 16 X1605VA-MB360W',
-      'imageUrl': 'https://cdn.tgdd.vn/Products/Images/44/309375/asus-vivobook-16-x1605va-i5-mb360w-glr-14-750x500.jpg',
-      'deliveryMessage': 'Đã giao thành công',
+      'orderCode': '#DH-2026-0141',
+      'productName': 'Giày chạy bộ Nike Air Zoom Pegasus 40',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+      'deliveryMessage': 'Shipper đang giao hàng trong hôm nay',
       'quantity': 1,
-      'total': 18490000.0,
-      'accentColor': Color(0xFF10B981),
-    },
-    {
-      'status': 'pending',
-      'orderCode': '#DH-2026-0109',
-      'productName': 'Laptop Lenovo IdeaPad Slim 3 15IAH8',
-      'imageUrl': 'https://cdn.tgdd.vn/Products/Images/44/313333/Slider/vi-vn-lenovo-ideapad-slim-3-15iah8-i5-83er00evn-slider-3.jpg',
-      'deliveryMessage': 'Đang chuẩn bị hàng',
-      'quantity': 1,
-      'total': 14990000.0,
-      'accentColor': Color(0xFFF59E0B),
-    },
-    {
-      'status': 'pending',
-      'orderCode': '#DH-2026-0148',
-      'productName': 'Laptop Lenovo ThinkBook 14 G6 IRL 21KG00BXVN',
-      'imageUrl': 'https://bizweb.dktcdn.net/thumb/grande/100/329/122/products/laptop-lenovo-thinkbook-14-g6-irl-21kg00bxvn-5.jpg?v=1730690560750',
-      'deliveryMessage': 'Đang chờ xác nhận',
-      'quantity': 1,
-      'total': 21990000.0,
-      'accentColor': Color(0xFFF59E0B),
+      'total': 134.50,
     },
     {
       'status': 'shipping',
-      'orderCode': '#DH-2026-0151',
+      'orderCode': '#DH-2026-0145',
       'productName': 'Áo khoác gió thể thao trượt nước cao cấp',
-      'imageUrl': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSXioZHMB2KS5qQSorYjEG6AoyXaqeaAMSHRMt4DaYtQ&s=10',
-      'deliveryMessage': 'Nhân viên đang giao',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80',
+      'deliveryMessage': 'Đã rời kho trung chuyển khu vực',
       'quantity': 2,
-      'total': 640000.0,
-      'accentColor': Color(0xFF2563EB),
+      'total': 68.00,
+    },
+
+    // --- TAB: ĐÃ GIAO (3 đơn) ---
+    {
+      'status': 'completed',
+      'orderCode': '#DH-2026-0112',
+      'productName': 'Laptop Asus Vivobook 16 OLED X1605VA',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=600&q=80',
+      'deliveryMessage': 'Đã giao hàng thành công',
+      'quantity': 1,
+      'total': 749.00,
     },
     {
       'status': 'completed',
-      'orderCode': '#DH-2026-0162',
-      'productName': 'Laptop Asus Vivobook 16 X1605VA-MB360W',
-      'imageUrl': 'https://cdn.tgdd.vn/Products/Images/44/309375/asus-vivobook-16-x1605va-i5-mb360w-glr-14-750x500.jpg',
-      'deliveryMessage': 'Đã giao thành công',
+      'orderCode': '#DH-2026-0124',
+      'productName': 'Đồng hồ thông minh Apple Watch Series 9 GPS',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=600&q=80',
+      'deliveryMessage': 'Người nhận đã ký xác nhận',
       'quantity': 1,
-      'total': 18490000.0,
-      'accentColor': Color(0xFF10B981),
-    },
-    {
-      'status': 'pending',
-      'orderCode': '#DH-2026-0109',
-      'productName': 'Laptop Lenovo IdeaPad Slim 3 15IAH8',
-      'imageUrl': 'https://cdn.tgdd.vn/Products/Images/44/313333/Slider/vi-vn-lenovo-ideapad-slim-3-15iah8-i5-83er00evn-slider-3.jpg',
-      'deliveryMessage': 'Đang chuẩn bị hàng',
-      'quantity': 1,
-      'total': 14990000.0,
-      'accentColor': Color(0xFFF59E0B),
-    },
-    {
-      'status': 'pending',
-      'orderCode': '#DH-2026-0148',
-      'productName': 'Laptop Lenovo ThinkBook 14 G6 IRL 21KG00BXVN',
-      'imageUrl': 'https://bizweb.dktcdn.net/thumb/grande/100/329/122/products/laptop-lenovo-thinkbook-14-g6-irl-21kg00bxvn-5.jpg?v=1730690560750',
-      'deliveryMessage': 'Đang chờ xác nhận',
-      'quantity': 1,
-      'total': 21990000.0,
-      'accentColor': Color(0xFFF59E0B),
-    },
-    {
-      'status': 'shipping',
-      'orderCode': '#DH-2026-0151',
-      'productName': 'Áo khoác gió thể thao trượt nước cao cấp',
-      'imageUrl': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSXioZHMB2KS5qQSorYjEG6AoyXaqeaAMSHRMt4DaYtQ&s=10',
-      'deliveryMessage': 'Nhân viên đang giao',
-      'quantity': 2,
-      'total': 640000.0,
-      'accentColor': Color(0xFF2563EB),
+      'total': 399.00,
     },
     {
       'status': 'completed',
-      'orderCode': '#DH-2026-0162',
-      'productName': 'Laptop Asus Vivobook 16 X1605VA-MB360W',
-      'imageUrl': 'https://cdn.tgdd.vn/Products/Images/44/309375/asus-vivobook-16-x1605va-i5-mb360w-glr-14-750x500.jpg',
-      'deliveryMessage': 'Đã giao thành công',
-      'quantity': 1,
-      'total': 18490000.0,
-      'accentColor': Color(0xFF10B981),
-    },
-    {
-      'status': 'pending',
-      'orderCode': '#DH-2026-0109',
-      'productName': 'Laptop Lenovo IdeaPad Slim 3 15IAH8',
-      'imageUrl': 'https://cdn.tgdd.vn/Products/Images/44/313333/Slider/vi-vn-lenovo-ideapad-slim-3-15iah8-i5-83er00evn-slider-3.jpg',
-      'deliveryMessage': 'Đang chuẩn bị hàng',
-      'quantity': 1,
-      'total': 14990000.0,
-      'accentColor': Color(0xFFF59E0B),
+      'orderCode': '#DH-2026-0129',
+      'productName': 'Bình giữ nhiệt thép không gỉ 750ml',
+      'imageUrl':
+          'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&q=80',
+      'deliveryMessage': 'Đã giao hàng thành công',
+      'quantity': 3,
+      'total': 45.00,
     },
   ];
 
@@ -154,7 +138,7 @@ class _OrderScreenState extends State<OrderScreen>
     super.dispose();
   }
 
-  List<Map<String, dynamic>> _ordersByStatus(String status) {
+  List _ordersByStatus(String status) {
     return _orders.where((order) => order['status'] == status).toList();
   }
 
@@ -170,13 +154,13 @@ class _OrderScreenState extends State<OrderScreen>
         ),
         title: const Text(
           'Đơn hàng của tôi',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22),
+          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 20),
         ),
       ),
       body: Column(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: scheme.surface,
               border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
@@ -185,10 +169,21 @@ class _OrderScreenState extends State<OrderScreen>
               controller: _tabController,
               labelColor: scheme.primary,
               unselectedLabelColor: scheme.onSurfaceVariant,
+              labelStyle: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
+              ),
               indicatorColor: scheme.primary,
-              indicatorWeight: 3,
+              indicatorWeight: 2.5,
               indicatorSize: TabBarIndicatorSize.tab,
-              tabs: _tabs.map((tab) => Tab(text: tab.label)).toList(),
+              tabs: _tabs.map((tab) {
+                final count = _ordersByStatus(tab.status).length;
+                return Tab(text: '${tab.label} ($count)');
+              }).toList(),
             ),
           ),
           Expanded(
@@ -238,22 +233,23 @@ class _OrderTabPageState extends State<_OrderTabPage>
       return _EmptyOrderState(tabLabel: widget.tabLabel);
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: widget.items
-          .map(
-            (order) => OrderCard(
-              orderCode: order['orderCode'],
-              productName: order['productName'],
-              imageUrl: order['imageUrl'],
-              status: widget.tabLabel,
-              statusKey: widget.tabStatus,
-              deliveryMessage: order['deliveryMessage'],
-              quantity: order['quantity'],
-              total: order['total'],
-            ),
-          )
-          .toList(),
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+      itemCount: widget.items.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final order = widget.items[index];
+        return OrderCard(
+          orderCode: order['orderCode'] as String,
+          productName: order['productName'] as String,
+          imageUrl: order['imageUrl'] as String,
+          status: widget.tabLabel,
+          statusKey: widget.tabStatus,
+          deliveryMessage: order['deliveryMessage'] as String,
+          quantity: order['quantity'] as int,
+          total: (order['total'] as num).toDouble(),
+        );
+      },
     );
   }
 }
@@ -274,34 +270,35 @@ class _EmptyOrderState extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 140,
-              height: 140,
+              width: 84,
+              height: 84,
               decoration: BoxDecoration(
-                color: scheme.primaryContainer,
+                color: scheme.surfaceContainerHigh,
                 shape: BoxShape.circle,
+                border: Border.all(color: scheme.outlineVariant),
               ),
               child: Icon(
                 Icons.inbox_outlined,
-                size: 62,
-                color: scheme.onPrimaryContainer,
+                size: 38,
+                color: scheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             Text(
               'Chưa có đơn hàng',
               style: TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                fontSize: 17,
                 color: scheme.onSurface,
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
-              'Bạn chưa có đơn hàng nào ở tab "$tabLabel".',
+              'Bạn chưa có đơn hàng nào ở mục "$tabLabel".',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: scheme.onSurfaceVariant,
-                fontSize: 14,
+                fontSize: 13.5,
               ),
             ),
           ],

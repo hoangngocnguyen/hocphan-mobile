@@ -83,6 +83,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        titleSpacing: 16,
+        centerTitle: false,
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -94,23 +97,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: scheme.outlineVariant, width: 1.5),
               ),
-              child: Icon(
+              child: const Icon(
                 Icons.storefront_outlined,
                 color: AppColors.primary,
                 size: 20,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             RichText(
               text: TextSpan(
                 style: TextStyle(
-                  fontSize: 20,
+                  fontSize: 19,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.4,
                   color: scheme.onSurface,
                 ),
-                children: [
-                  const TextSpan(text: 'Shop'),
+                children: const [
+                  TextSpan(text: 'Shop'),
                   TextSpan(
                     text: 'Easy',
                     style: TextStyle(color: AppColors.primary),
@@ -122,51 +125,39 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         actions: isAuthenticated
             ? [
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const CartScreen()),
-                        );
-                      },
-                      icon: const Icon(Icons.shopping_bag_outlined, size: 28),
-                    ),
-                    Positioned(
-                      right: 4,
-                      top: 8,
-                      child: Container(
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          color: scheme.error,
-                          shape: BoxShape.circle,
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          '${cartNotifier.itemCount}',
-                          style: TextStyle(
-                            color: scheme.onError,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                IconButton(
+                  tooltip: 'Giỏ hàng',
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CartScreen()),
+                    );
+                  },
+                  icon: Badge(
+                    isLabelVisible: cartNotifier.itemCount > 0,
+                    label: Text(
+                      '${cartNotifier.itemCount}',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ],
+                    backgroundColor: scheme.error,
+                    textColor: scheme.onError,
+                    child: const Icon(Icons.shopping_bag_outlined, size: 24),
+                  ),
                 ),
-                const SizedBox(width: 8),
                 IconButton(
+                  tooltip: 'Tin nhắn',
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const ChatScreen()),
                     );
                   },
-                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 26),
+                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 24),
                 ),
+                const SizedBox(width: 8),
               ]
             : [
                 TextButton.icon(
@@ -176,29 +167,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       MaterialPageRoute(builder: (_) => const LoginScreen()),
                     );
                   },
-                  label: const Text('Đăng nhập'),
-                  icon: const Icon(Icons.login_rounded),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                    horizontal: 8,
+                  icon: const Icon(Icons.login_rounded, size: 19),
+                  label: const Text(
+                    'Đăng nhập',
+                    maxLines: 1,
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const RegisterScreen(),
-                        ),
-                      );
-                    },
-                    child: const Text(
-                      'Đăng ký',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                   ),
                 ),
+                const SizedBox(width: 8),
               ],
       ),
       body: Column(
@@ -359,7 +338,7 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisCount: 2,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          childAspectRatio: 0.73,
+          childAspectRatio: 0.58,
         ),
         itemCount: products.length + (provider.isLoadingMore ? 1 : 0),
         itemBuilder: (context, index) {

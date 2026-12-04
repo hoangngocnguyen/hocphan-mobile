@@ -36,6 +36,13 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   @override
+  void dispose() {
+    _controller.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final maxWidth = MediaQuery.of(context).size.width * 0.75;
@@ -46,12 +53,22 @@ class _ChatScreenState extends State<ChatScreen> {
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.arrow_back),
         ),
+        titleSpacing: 0,
         title: Row(
           children: [
-            CircleAvatar(
-              radius: 18,
-              backgroundColor: scheme.primaryContainer,
-              child: Icon(Icons.person, color: scheme.onPrimaryContainer),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: scheme.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: scheme.outlineVariant, width: 1.5),
+              ),
+              child: const Icon(
+                Icons.storefront_outlined,
+                color: AppColors.primary,
+                size: 20,
+              ),
             ),
             const SizedBox(width: 12),
             Column(
@@ -59,17 +76,24 @@ class _ChatScreenState extends State<ChatScreen> {
               children: [
                 Text(
                   'Hỗ trợ ShopEasy',
-                  style: TextStyle(color: scheme.onSurface, fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: scheme.onSurface,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                Text(
+                const Text(
                   'Đang hoạt động',
-                  style: TextStyle(color: scheme.tertiary, fontSize: 12),
+                  style: TextStyle(
+                    color: AppColors.success,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),
           ],
         ),
-        
       ),
       body: Column(
         children: [
@@ -81,7 +105,7 @@ class _ChatScreenState extends State<ChatScreen> {
               itemCount: _messages.length,
               itemBuilder: (context, index) {
                 final message = _messages[_messages.length - 1 - index];
-                
+
                 return Align(
                   alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
                   child: Container(

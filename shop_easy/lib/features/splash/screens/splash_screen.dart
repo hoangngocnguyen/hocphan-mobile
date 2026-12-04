@@ -25,28 +25,28 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
 
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 2500),
+      duration: const Duration(milliseconds: 2200),
       vsync: this,
     );
 
-    // Giai đoạn 1 (0% -> 40% thời gian): Logo hiện mờ dần (Fade In)
+    // Giai đoạn 1 (0% -> 40%): Khung Logo hiện mờ dần
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
-        curve: const Interval(0.0, 0.4, curve: Curves.easeIn),
+        curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
       ),
     );
 
-    // Giai đoạn 2 (30% -> 70% thời gian): Slogan trượt từ dưới lên (Slide Up)
+    // Giai đoạn 2 (30% -> 70%): Tên thương hiệu & Slogan trượt nhẹ lên
     _slideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero).animate(
+        Tween<Offset>(begin: const Offset(0, 0.35), end: Offset.zero).animate(
           CurvedAnimation(
             parent: _controller,
             curve: const Interval(0.3, 0.7, curve: Curves.easeOutCubic),
           ),
         );
 
-    // Giai đoạn 3 (60% -> 100% thời gian): Loading Indicator xuất hiện
+    // Giai đoạn 3 (60% -> 100%): Loading dưới đáy hiện lên
     _loadingFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -54,39 +54,16 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
 
-    // Chạy chuỗi Animation
     _controller.forward();
-
-    // _navigateToHome();
-    // Thay vì về home thì kiểm tra điều hướng sau khi chạy hiệu ứng
     _checkFirstTimeUser();
   }
 
-  // Future<void> _navigateToHome() async {
-  //   await Future.delayed(const Duration(seconds: 3));
-
-  //   if (!mounted) return;
-
-  //   Navigator.of(context).pushReplacement(
-  //     MaterialPageRoute(
-  //       builder: (context) => const MainLayoutScreen(
-  //         initialIndex: 0,
-  //         isLoggedIn: false,
-  //       ),
-  //     ),
-  //   );
-  // }
-
   Future<void> _checkFirstTimeUser() async {
-    // Đảm bảo chạy xong splash
-    await Future.delayed(const Duration(seconds: 3));
+    await Future.delayed(const Duration(milliseconds: 2600));
 
     if (!mounted) return;
 
-    // Lấy instance của SharedPreferences
     final prefs = await SharedPreferences.getInstance();
-
-    // Đọc trạng thái (default = false nếu mở app lần đầu)
     final bool seenOnboarding = prefs.getBool('seen_onboarding') ?? false;
 
     if (!mounted) return;
@@ -96,7 +73,6 @@ class _SplashScreenState extends State<SplashScreen>
 
       if (!mounted) return;
 
-      // Nếu xem onboarding rồi thì vô trang chủ
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (context) => MainLayoutScreen(
@@ -106,7 +82,6 @@ class _SplashScreenState extends State<SplashScreen>
         ),
       );
     } else {
-      // Nếu chưa xem lần nào -> Chuyển sang màn hình Onboarding
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (context) => const OnboardingScreen(),
@@ -126,54 +101,110 @@ class _SplashScreenState extends State<SplashScreen>
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: scheme.primaryContainer,
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Giai đoạn 1: Logo Fade In
-            FadeTransition(
-              opacity: _fadeAnimation,
-              child: Icon(
-                Icons.shopping_bag_rounded,
-                size: 90,
-                color: scheme.onPrimaryContainer,
-              ),
-            ),
-            const SizedBox(height: 16),
+      backgroundColor: scheme.surface,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+          child: Column(
+            children: [
+              const Spacer(),
 
-            // Giai đoạn 2: Tên & Slogan Slide Up
-            SlideTransition(
-              position: _slideAnimation,
-              child: Column(
-                children: [
-                  Text(
-                    'ShopEasy',
-                    style: TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onPrimaryContainer,
-                      letterSpacing: 1.5,
+              // Giai đoạn 1: Khung Logo thương hiệu nổi bật
+              FadeTransition(
+                opacity: _fadeAnimation,
+                child: Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    color: scheme.primary,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: scheme.primary.withValues(alpha: 0.28),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    Icons.shopping_bag_rounded,
+                    size: 46,
+                    color: scheme.onPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+
+              // Giai đoạn 2: Tên thương hiệu & Slogan
+              SlideTransition(
+                position: _slideAnimation,
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Shop',
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                            color: scheme.onSurface,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                        Text(
+                          'Easy',
+                          style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                            color: scheme.primary,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Mua sắm thông minh, thảnh thơi mua sắm',
-                    style: TextStyle(fontSize: 14, color: scheme.onPrimaryContainer),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      'Mua sắm thông minh, ưu đãi mỗi ngày',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 48),
 
-            // Giai đoạn 3: Loading Indicator Fade In
-            FadeTransition(
-              opacity: _loadingFadeAnimation,
-              child: CircularProgressIndicator(
-                color: scheme.onPrimaryContainer,
+              const Spacer(),
+
+              // Giai đoạn 3: Cụm Loading gọn gàng ở đáy màn hình
+              FadeTransition(
+                opacity: _loadingFadeAnimation,
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: scheme.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Đang tải dữ liệu...',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

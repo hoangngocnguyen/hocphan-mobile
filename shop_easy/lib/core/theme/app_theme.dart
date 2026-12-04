@@ -100,14 +100,14 @@ class AppTheme {
         height: 72,
         backgroundColor:
             isDark ? const Color(0xFF171920) : AppColors.surface,
-        indicatorColor: scheme.secondaryContainer,
+        indicatorColor: scheme.primaryContainer,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           return IconThemeData(
             color: states.contains(WidgetState.selected)
-                ? scheme.onSecondaryContainer
+                ? scheme.onPrimaryContainer
                 : scheme.onSurfaceVariant,
           );
         }),
