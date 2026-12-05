@@ -148,6 +148,6 @@ class AuthProvider extends ChangeNotifier {
       await prefs.remove(_savedUsernameKey);
     }
 
-    notifyListeners();
+    notifyListeners(); // báo các widget đang listen qua watch với AuthProvider để rebuild UI khi thay đổi giá trị.
   }
 }
